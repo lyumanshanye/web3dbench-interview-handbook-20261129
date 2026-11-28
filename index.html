@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Web3DBench × 后训练 Reward × Image-as-Code｜面试深度备战手册</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --surface-3: #e8eef6;
+    --border: #dfe6f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-2: #334155;
+    --text-3: #64748b;
+    --primary: #4338ca;
+    --primary-soft: #eef2ff;
+    --primary-border: #c7d2fe;
+    --cyan: #0e7490;
+    --cyan-soft: #ecfeff;
+    --emerald: #047857;
+    --emerald-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --rose: #be123c;
+    --rose-soft: #fff1f2;
+    --violet: #6d28d9;
+    --violet-soft: #f5f3ff;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --radius-sm: 9px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --surface-3: #273549;
+    --border: #263347;
+    --border-strong: #3b4c66;
+    --text: #f1f5f9;
+    --text-2: #cbd5e1;
+    --text-3: #94a3b8;
+    --primary: #818cf8;
+    --primary-soft: rgba(99, 102, 241, 0.14);
+    --primary-border: rgba(129, 140, 248, 0.35);
+    --cyan: #22d3ee;
+    --cyan-soft: rgba(34, 211, 238, 0.12);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.12);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.12);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.12);
+    --violet: #a78bfa;
+    --violet-soft: rgba(167, 139, 250, 0.13);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.68;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Layout */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #4338ca, #0891b2);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .top-tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .top-tabs::-webkit-scrollbar { display: none; }
+  .top-tab {
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
+  }
+  .top-tab:hover { background: var(--surface-2); color: var(--text); }
+  .top-tab.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary-border);
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-2);
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+  .shell {
+    max-width: 1460px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 28px;
+    padding: 24px 24px 80px;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: sticky;
+    top: 80px;
+    align-self: start;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .toc-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-3);
+    margin: 14px 8px 6px;
+  }
+  .toc-group-title:first-child { margin-top: 2px; }
+  .toc-link {
+    display: block;
+    padding: 6px 10px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--text-2);
+    font-size: 13px;
+    line-height: 1.4;
+    transition: background 0.15s, color 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .toc-link:hover { background: var(--surface-2); color: var(--text); }
+  .toc-link.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 600;
+    border-left-color: var(--primary);
+  }
+  .progress-box {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+  .progress-bar {
+    height: 7px;
+    background: var(--surface-3);
+    border-radius: 99px;
+    overflow: hidden;
+    margin: 8px 0 4px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #4338ca, #0891b2, #059669);
+    transition: width 0.25s ease;
+  }
+
+  /* Main content */
+  main { min-width: 0; }
+
+  .hero {
+    background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 55%, #083344 100%);
+    color: #f8fafc;
+    border-radius: 18px;
+    padding: 32px 34px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.22), transparent 70%);
+    pointer-events: none;
+  }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #bae6fd;
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: 27px;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 0 0 20px;
+    color: #cbd5e1;
+    max-width: 920px;
+    font-size: 14.5px;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .hero-stat {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 11px;
+    padding: 13px 15px;
+  }
+  .hero-stat .num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .hero-stat .lbl {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+
+  /* Section & Cards */
+  .section {
+    scroll-margin-top: 78px;
+    margin-bottom: 34px;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .section-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .pill-indigo { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+  .pill-emerald { background: var(--emerald-soft); color: var(--emerald); border: 1px solid color-mix(in srgb, var(--emerald) 30%, transparent); }
+  .pill-cyan { background: var(--cyan-soft); color: var(--cyan); border: 1px solid color-mix(in srgb, var(--cyan) 30%, transparent); }
+  .pill-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid color-mix(in srgb, var(--amber) 30%, transparent); }
+  .pill-rose { background: var(--rose-soft); color: var(--rose); border: 1px solid color-mix(in srgb, var(--rose) 30%, transparent); }
+  .pill-violet { background: var(--violet-soft); color: var(--violet); border: 1px solid color-mix(in srgb, var(--violet) 30%, transparent); }
+
+  .section-header h2 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: -0.015em;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .card h3 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card h4 {
+    margin: 16px 0 8px;
+    font-size: 14.5px;
+    color: var(--text);
+  }
+  .muted { color: var(--text-3); font-size: 13px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+  .mini-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 14px 16px;
+  }
+  .mini-card h4 { margin: 0 0 6px; font-size: 14px; }
+  .mini-card p { margin: 0; font-size: 13.5px; color: var(--text-2); }
+
+  /* Callouts */
+  .callout {
+    border-radius: 11px;
+    padding: 14px 17px;
+    margin: 14px 0;
+    border-left: 4px solid;
+    font-size: 14px;
+  }
+  .callout-indigo { background: var(--primary-soft); border-color: var(--primary); }
+  .callout-emerald { background: var(--emerald-soft); border-color: var(--emerald); }
+  .callout-amber { background: var(--amber-soft); border-color: var(--amber); }
+  .callout-rose { background: var(--rose-soft); border-color: var(--rose); }
+  .callout-cyan { background: var(--cyan-soft); border-color: var(--cyan); }
+  .callout strong.title { display: block; margin-bottom: 4px; font-size: 14px; }
+
+  /* Tables */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin: 12px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    padding: 10px 13px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-2);
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+
+  /* Code & formula */
+  code {
+    font-family: var(--mono);
+    font-size: 0.87em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: var(--primary);
+  }
+  pre {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 15px 17px;
+    border-radius: 10px;
+    overflow-x: auto;
+    margin: 10px 0;
+    border: 1px solid #1e293b;
+  }
+  .formula-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin: 10px 0;
+    overflow-x: auto;
+  }
+
+  /* Badges */
+  .tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-right: 4px;
+    margin-bottom: 3px;
+  }
+  .tag-blue { background: var(--primary-soft); color: var(--primary); }
+  .tag-green { background: var(--emerald-soft); color: var(--emerald); }
+  .tag-amber { background: var(--amber-soft); color: var(--amber); }
+  .tag-red { background: var(--rose-soft); color: var(--rose); }
+  .tag-cyan { background: var(--cyan-soft); color: var(--cyan); }
+  .tag-violet { background: var(--violet-soft); color: var(--violet); }
+
+  /* Sub-tabs inside cards */
+  .tab-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-2);
+    padding: 6px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* SVG Diagram Container */
+  .diagram-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  .diagram-box svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Interactive Reward Simulator */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .slider-row {
+    display: grid;
+    grid-template-columns: 170px 1fr 54px;
+    align-items: center;
+    gap: 10px;
+    margin: 9px 0;
+    font-size: 13px;
+  }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--primary); }
+  .sim-output {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 16px;
+  }
+  .sim-score {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Accordion Q&A */
+  .qa-item {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+  .qa-trigger {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .qa-trigger:hover { background: var(--surface-2); }
+  .qa-chevron {
+    transition: transform 0.2s;
+    color: var(--text-3);
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .qa-item.open .qa-chevron { transform: rotate(180deg); }
+  .qa-body {
+    display: none;
+    padding: 0 18px 16px;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-2);
+  }
+  .qa-item.open .qa-body { display: block; padding-top: 14px; }
+
+  /* Bar Chart inline */
+  .bar-row {
+    display: grid;
+    grid-template-columns: 165px 1fr 78px;
+    align-items: center;
+    gap: 10px;
+    margin: 7px 0;
+    font-size: 13px;
+  }
+  .bar-track {
+    height: 18px;
+    background: var(--surface-3);
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.4s ease;
+  }
+
+  /* Interactive RECT Canvas Demo */
+  .rect-demo {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  .rect-canvas-wrap {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  canvas#rectCanvas {
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    width: 220px;
+    height: 220px;
+    image-rendering: pixelated;
+  }
+
+  /* Checklist */
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    cursor: pointer;
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+  .check-item:hover { background: var(--surface-2); }
+  .check-item input { margin-top: 4px; accent-color: var(--emerald); width: 16px; height: 16px; flex-shrink: 0; }
+  .check-item.done { opacity: 0.72; }
+  .check-item.done span.ctitle { text-decoration: line-through; }
+
+  /* Pitch box */
+  .pitch-box {
+    background: var(--surface-2);
+    border: 1px dashed var(--border-strong);
+    border-radius: 11px;
+    padding: 16px 18px;
+    position: relative;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+  ul, ol { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 5px; }
+
+  @media (max-width: 1080px) {
+    .shell { grid-template-columns: 1fr; padding: 16px 14px 60px; }
+    .sidebar { position: static; max-height: none; }
+    .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-2, .grid-3, .grid-4, .sim-grid, .rect-demo { grid-template-columns: 1fr; }
+  }
+  @media print {
+    .topbar, .sidebar, .top-actions, .copy-btn { display: none !important; }
+    .shell { display: block; padding: 0; }
+    .card, .qa-item { break-inside: avoid; box-shadow: none; }
+    .qa-body { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">3D</div>
+    <span>面试备战指挥台 · Web3DBench × 后训练 × 视觉理解</span>
+  </div>
+  <nav class="top-tabs" aria-label="主导航">
+    <a class="top-tab active" href="#overview">总览与主线</a>
+    <a class="top-tab" href="#part1">一、Web3DBench 管线与三方对比</a>
+    <a class="top-tab" href="#part2">二、后训练 SFT/GRPO Reward 设计</a>
+    <a class="top-tab" href="#part3">三、视觉理解一面 · Image-as-Code</a>
+    <a class="top-tab" href="#qa-bank">四、高压模拟 Q&amp;A</a>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="expandAllBtn" title="展开/收起所有 Q&A">展开全部 Q&amp;A</button>
+    <button class="icon-btn" id="themeBtn" title="切换深浅色主题">🌙 深色</button>
+    <button class="icon-btn" onclick="window.print()" title="打印或导出 PDF">🖨️ 导出 PDF</button>
+  </div>
+</header>
+
+<div class="shell">
+  <!-- Sidebar TOC -->
+  <aside class="sidebar">
+    <div class="toc-group-title">00 · 战略总览</div>
+    <a class="toc-link" href="#overview">面试核心叙事 &amp; 一句话定位</a>
+    <a class="toc-link" href="#pitch">30秒 / 2分钟 开场话术</a>
+
+    <div class="toc-group-title">01 · Web3DBench 数据管线</div>
+    <a class="toc-link" href="#p1-arch">全链路总架构图（造题→执行→评测）</a>
+    <a class="toc-link" href="#p1-creation">四条造题管线 &amp; 七阶段准入闸门</a>
+    <a class="toc-link" href="#p1-eval">Agentic VLM 评测与证据防造假</a>
+    <a class="toc-link" href="#p1-infra">工程亮点：ACS Gym 与 16卡吞吐优化</a>
+    <a class="toc-link" href="#p1-compare">三方深度对比（Frontier3DBench &amp; AA-3D）</a>
+    <a class="toc-link" href="#p1-highlights">我们的核心亮点 vs 诚实短板复盘</a>
+
+    <div class="toc-group-title">02 · 后训练 SFT &amp; GRPO Reward</div>
+    <a class="toc-link" href="#p2-diagnosis">实证诊断：为什么当前 Rubric 区分度差？</a>
+    <a class="toc-link" href="#p2-reward">三层混合 Reward 架构（RLVR + 视觉批判 + 防作弊）</a>
+    <a class="toc-link" href="#p2-sim">交互式 Reward 配方模拟器</a>
+    <a class="toc-link" href="#p2-data">Mid-train / SFT / GRPO 同源数据飞轮</a>
+    <a class="toc-link" href="#p2-grpo">GRPO 训练关键工程细节（方差/长轨迹/防Hack）</a>
+
+    <div class="toc-group-title">03 · 视觉理解一面 · Image-as-Code</div>
+    <a class="toc-link" href="#p3-idea">核心 Idea：像素到代码的逆向视觉范式</a>
+    <a class="toc-link" href="#p3-encodings">四大符号编码范式 + RECT 交互演示</a>
+    <a class="toc-link" href="#p3-exp">四组实验数字深度解读与反直觉发现</a>
+    <a class="toc-link" href="#p3-bridge">破局策略：Web3DBench 如何反哺视觉理解组？</a>
+
+    <div class="toc-group-title">04 · 实战演练</div>
+    <a class="toc-link" href="#qa-bank">高频深挖 Q&amp;A（12 题）</a>
+    <a class="toc-link" href="#checklist">考前 Checklist</a>
+
+    <div class="progress-box">
+      <div style="display:flex;justify-content:space-between;font-weight:700;">
+        <span>备考掌握度</span>
+        <span id="progressText">0 / 10</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="muted">勾选底部 Checklist 自动本地保存</div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="overview">
+      <div class="hero-kicker">Interview War Room · 2026.11 实战版 · 全实证数据驱动</div>
+      <h1>Web3DBench 数据管线 × 后训练 Reward 设计 × 视觉理解 Image-as-Code</h1>
+      <p>
+        本手册基于你仓库 <code>/inspire/hdd2/project/special-project-1/public/experiments/Web3DBench</code> 的真实代码、文档、5,309 条评测分布、审计日志，以及 <strong>Frontier3DBench</strong>（arXiv:2611.09017）、<strong>Artificial Analysis AA-3D v1.0</strong> 与飞书内部报告<strong>《[2026.11.12] image as code 初步评估》</strong>构建。核心主线：<strong>用“Code ↔ Visual 对偶性”把 3D 网页生成管线、后训练 RLVR Reward 工程与视觉理解研究串成一个完整闭环。</strong>
+      </p>
+      <div class="hero-grid">
+        <div class="hero-stat">
+          <div class="num">5,455 + 10K</div>
+          <div class="lbl">仓库衍生题（创建2837/修改2618）+ Open创意扩展池</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">5,309 / 4,885</div>
+          <div class="lbl">实测已评 / 有效质量分样本（实证揭示区分度瓶颈）</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">19,794 tok/s</div>
+          <div class="lbl">16×H200 吞吐调优峰值（全卡均值 96.5% 利用率）</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num">46% vs 0%</div>
+          <div class="lbl">Image-as-Code 纯 SVG 识图（GPT-6.1-sol vs 仅题目）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ELEVATOR PITCH -->
+    <section class="section" id="pitch">
+      <div class="card">
+        <h3>🎯 面试统一叙事主线：如何把三件事讲成一个有深度的故事？</h3>
+        <div class="callout callout-indigo">
+          <strong class="title">一句话核心定位（贯穿一面视觉理解 + 二面后训练）</strong>
+          我做的不只是“搭了一个 3D 网页评测集”，而是一套<strong>面向 Coding Agent 的“代码 ↔ 实时视觉”闭环数据引擎（Web3DBench）</strong>：上游用 119 万真实 GitHub 仓库 + 3D 资产种子 + 创意矩阵自动化合成<strong>可程序化验证</strong>的 3D 创建/修改任务；中游用沙箱 Gym（依赖缓存提速 13–37×）与 PD 路由优化实现万级 Rollout；下游用<strong>官方 Playwright MCP + 证据哈希校验</strong>的独立 VLM Agent 做交互评测。更重要的是，我们在 5,309 条真实评测上暴露了 <strong>0–4 分粗粒度 Rubric 的天花板效应与低信噪比</strong>，由此推导出一套适用于 <strong>Mid-train → SFT → GRPO 的分层可验证 Reward 架构</strong>；而从视觉理解的视角看，这套 <code>3D Code ↔ Multi-view Render</code> 闭环正是 <strong>Image-as-Code / Vision-as-Inverse-Graphics</strong> 的天然对偶数据飞轮。
+        </div>
+        <div class="grid-2">
+          <div class="pitch-box">
+            <button class="copy-btn" data-copy="pitch-vision">复制话术</button>
+            <h4 style="margin-top:0;">👁️ 一面（视觉理解组）开场 60 秒</h4>
+            <p id="pitch-vision" style="font-size:13.5px;margin:0;color:var(--text-2);">
+              我近期核心工作是主导 Web3DBench 的端到端数据合成与 Agentic VLM 评测管线。虽然项目表象是让模型写 Three.js 3D 网页，但在实际落地中我深度踩过两类视觉理解核心问题：第一，我们用 VLM Agent 驱动官方 Playwright MCP 去实时操作、切视角、测交互并做视觉取证，系统审计过 DeepSeek / Gemma / Kimi 三类多模态模型在<strong>事件驱动状态探索、空间几何判断和跨视角幻觉</strong>上的失败模式；第二，我非常关注你们组的 <strong>Image-as-Code</strong> 方向——既然模型能用代码正向模拟 3D 视觉，反向把图像编译成矩形片/SVG/小波系数让文本模型读图，本质是同一枚硬币的两面，而我们的 <code>Code ↔ Render</code> 管线可以直接给视觉理解提供海量带精确 3D 几何/空间真值的逆向训练数据。
+            </p>
+          </div>
+          <div class="pitch-box">
+            <button class="copy-btn" data-copy="pitch-posttrain">复制话术</button>
+            <h4 style="margin-top:0;">⚙️ 二面（后训练组）开场 60 秒</h4>
+            <p id="pitch-posttrain" style="font-size:13.5px;margin:0;color:var(--text-2);">
+              我负责 Web3DBench 从万级造题、规模化 Agent Rollout 到自动化 VLM 评测的完整数据闭环。我们在 5,455 道仓库衍生题和 3,000+ 开放创意题上跑了大规模 Rollout，做了 ACS Gym 容器依赖缓存（冷装 110s→热恢复 2.9s）和 16×H200 的 PD 分流调优（吞吐拉到近 2 万 tok/s）。在准备往 SFT / GRPO 推进时，我对 5,309 条已评数据做了分布诊断：发现当前 0–4 分五维 Rubric 严重右偏（创建题 61.7% ≥ 80 分、<code>visual</code> 维度 95.8% 挤在 3–4 分），且单 Judge 重复评测 MAE 达 5.19、Spearman 仅 0.553，直接拿来做 GRPO 会导致组内方差塌缩与信噪比低于 1。所以我重点设计了一套<strong>“硬性程序验证（RLVR）+ 组内相对比较（Pairwise/Listwise Visual Critic）+ 防 Reward Hacking 惩罚”</strong>的三层 Reward 体系，并打通了同一批数据在 Mid-train、SFT 和 GRPO 三个阶段的复用策略。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART 1: WEB3DBENCH PIPELINE & THREE-WAY BENCHMARK COMPARE -->
+    <!-- ========================================================= -->
+    <section class="section" id="part1">
+      <div class="section-header">
+        <span class="section-pill pill-indigo">模块一 · Part 1</span>
+        <h2>Web3DBench 端到端数据管线全景 &amp; 三大 3D Benchmark 横向对比</h2>
+      </div>
+
+      <!-- 1.1 Architecture Diagram -->
+      <div class="card" id="p1-arch">
+        <h3>🏗️ 1.1 Web3DBench 完整数据管线总览（Creation → Rollout → Evaluation）</h3>
+        <p class="muted">基于仓库 <code>synthesis/ARCHITECTURE.md</code>、<code>skills/building-benchmarks/SKILL.md</code>、<code>docs/agentic-evaluation.md</code>、<code>dev/web3d-gym-20261127</code> 与 <code>runs/</code> 实证代码还原。</p>
+        <div class="diagram-box">
+          <svg viewBox="0 0 1120 430" width="1120" height="430" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+              <marker id="arr-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+              </marker>
+              <marker id="arr-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#047857"/>
+              </marker>
+            </defs>
+
+            <!-- Stage Backgrounds -->
+            <rect x="10" y="14" width="255" height="398" rx="14" fill="#eef2ff" stroke="#c7d2fe" stroke-width="1.5"/>
+            <text x="26" y="40" font-size="13" font-weight="800" fill="#3730a3">STAGE 1 · 四源造题引擎</text>
+
+            <rect x="285" y="14" width="245" height="398" rx="14" fill="#ecfeff" stroke="#a5f3fc" stroke-width="1.5"/>
+            <text x="301" y="40" font-size="13" font-weight="800" fill="#0e7490">STAGE 2 · 审校与准入闸门</text>
+
+            <rect x="550" y="14" width="265" height="398" rx="14" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/>
+            <text x="566" y="40" font-size="13" font-weight="800" fill="#b45309">STAGE 3 · OPT/UAE 规模 Rollout</text>
+
+            <rect x="835" y="14" width="275" height="398" rx="14" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+            <text x="851" y="40" font-size="13" font-weight="800" fill="#047857">STAGE 4 · 独立 VLM Agent 评测</text>
+
+            <!-- Stage 1 boxes -->
+            <rect x="24" y="58" width="227" height="72" rx="9" fill="#fff" stroke="#a5b4fc"/>
+            <text x="34" y="78" font-size="12" font-weight="700" fill="#1e1b4b">① 精标种子题 (Original 30)</text>
+            <text x="34" y="96" font-size="10.5" fill="#475569">23 constrained + 7 open</text>
+            <text x="34" y="112" font-size="10.5" fill="#475569">164 条 T 检查 · GPT-6.1-sol Demo</text>
+
+            <rect x="24" y="142" width="227" height="84" rx="9" fill="#fff" stroke="#6366f1" stroke-width="1.5"/>
+            <text x="34" y="162" font-size="12" font-weight="700" fill="#1e1b4b">② GitHub Repofind 合成主力</text>
+            <text x="34" y="180" font-size="10.5" fill="#475569">119万 Parquet → 2.7万 Three.js</text>
+            <text x="34" y="196" font-size="10.5" fill="#475569">6 能力族 × 3 风格 (tech/casual/spec)</text>
+            <text x="34" y="212" font-size="10.5" fill="#4338ca" font-weight="600">产出 5,455 题 (创建2837 + 修改2618)</text>
+
+            <rect x="24" y="238" width="227" height="76" rx="9" fill="#fff" stroke="#a5b4fc"/>
+            <text x="34" y="258" font-size="12" font-weight="700" fill="#1e1b4b">③ Fubin 3D资产种子管线</text>
+            <text x="34" y="276" font-size="10.5" fill="#475569">14类资产/手册 (PolyHaven/ABO/glTF)</text>
+            <text x="34" y="292" font-size="10.5" fill="#475569">纯文本 glTF Node/Bounds Manifest</text>
+            <text x="34" y="306" font-size="10.5" fill="#4338ca" font-weight="600">100试点 → 82草稿 → 76过审</text>
+
+            <rect x="24" y="326" width="227" height="74" rx="9" fill="#fff" stroke="#a5b4fc"/>
+            <text x="34" y="346" font-size="12" font-weight="700" fill="#1e1b4b">④ Open-Creative 开放创意池</text>
+            <text x="34" y="364" font-size="10.5" fill="#475569">6主题 × 5视角 × 10槽 = 3,000 (+7K)</text>
+            <text x="34" y="380" font-size="10.5" fill="#475569">正则禁止泄露工程指标/window API</text>
+
+            <!-- Stage 2 boxes -->
+            <rect x="299" y="58" width="217" height="76" rx="9" fill="#fff" stroke="#67e8f9"/>
+            <text x="309" y="78" font-size="12" font-weight="700" fill="#164e63">单轮无工具契约校验</text>
+            <text x="309" y="96" font-size="10.5" fill="#475569">• JSON Schema + UUIDv5 确定性ID</text>
+            <text x="309" y="111" font-size="10.5" fill="#475569">• 2–4条源码原句引用 + 原题子串引用</text>
+            <text x="309" y="125" font-size="10.5" fill="#475569">• ≥1个 critical live-scene 观察项</text>
+
+            <rect x="299" y="148" width="217" height="78" rx="9" fill="#fff" stroke="#06b6d4" stroke-width="1.5"/>
+            <text x="309" y="168" font-size="12" font-weight="700" fill="#164e63">四档静态审校 + 有界自修复</text>
+            <text x="309" y="186" font-size="10.5" fill="#475569">• perfect → 直接收录</text>
+            <text x="309" y="201" font-size="10.5" fill="#475569">• minor_revision → revise.md 自动修复</text>
+            <text x="309" y="216" font-size="10.5" fill="#be123c">• major / unusable → 直接淘汰</text>
+
+            <rect x="299" y="240" width="217" height="74" rx="9" fill="#fff" stroke="#67e8f9"/>
+            <text x="309" y="260" font-size="12" font-weight="700" fill="#164e63">独立数学重算 + 离线基线探针</text>
+            <text x="309" y="278" font-size="10.5" fill="#475569">• Python/JS 独立验算矩阵/射线/碰撞</text>
+            <text x="309" y="294" font-size="10.5" fill="#475569">• 编辑题 --network none 冷启校验</text>
+            <text x="309" y="308" font-size="10.5" fill="#475569">• 负对照(原库Fail) + 参考解探针</text>
+
+            <rect x="299" y="328" width="217" height="72" rx="9" fill="#fff" stroke="#67e8f9"/>
+            <text x="309" y="348" font-size="12" font-weight="700" fill="#164e63">不可变冻结快照 (Dataset Receipt)</text>
+            <text x="309" y="366" font-size="10.5" fill="#475569">• prepare_dataset.py 冻结 SHA-256</text>
+            <text x="309" y="382" font-size="10.5" fill="#475569">• 锁定 rubric/vlm.md/mounts 零漂移</text>
+
+            <!-- Stage 3 boxes -->
+            <rect x="564" y="58" width="237" height="96" rx="9" fill="#fff" stroke="#fbbf24" stroke-width="1.5"/>
+            <text x="574" y="78" font-size="12" font-weight="700" fill="#78350f">Candidate Agent (UAE + Codex)</text>
+            <text x="574" y="96" font-size="10.5" fill="#475569">• 独立 Aliyun ACS K8s Pod</text>
+            <text x="574" y="111" font-size="10.5" fill="#475569">• 纯文本策略 / 预装 Three.js 0.160.1</text>
+            <text x="574" y="126" font-size="10.5" fill="#475569">• 3600s 预算 · 输出 /workspace/src</text>
+            <text x="574" y="141" font-size="10.5" fill="#b45309" font-weight="600">• 关闭候选容器后独立采集源码 (≤64MiB)</text>
+
+            <rect x="564" y="168" width="237" height="106" rx="9" fill="#fff" stroke="#fcd34d"/>
+            <text x="574" y="188" font-size="12" font-weight="700" fill="#78350f">ACS Gym v1 + 依赖快照缓存</text>
+            <text x="574" y="206" font-size="10.5" fill="#475569">• 7版本 Node + Yarn/pnpm + GCC/ALSA</text>
+            <text x="574" y="221" font-size="10.5" fill="#475569">• SHA-256 绑定 node_modules 缓存</text>
+            <text x="574" y="236" font-size="10.5" fill="#047857" font-weight="700">• 冷装 110.6s / 35.7s → 热恢复 2.9s</text>
+            <text x="574" y="252" font-size="10.5" fill="#475569">• 解决老仓库编辑题冷启超时顽疾</text>
+
+            <rect x="564" y="288" width="237" height="112" rx="9" fill="#fff" stroke="#fcd34d"/>
+            <text x="574" y="308" font-size="12" font-weight="700" fill="#78350f">高并发 Serving &amp; 基础设施优化</text>
+            <text x="574" y="326" font-size="10.5" fill="#475569">• ACR 内网 VPC 拉取 + K8s 私网 API</text>
+            <text x="574" y="341" font-size="10.5" fill="#475569">• 16×H200 PD 分离 + Caddy least_conn</text>
+            <text x="574" y="356" font-size="10.5" fill="#475569">• P卡有上限直连 (max_req=12/实例)</text>
+            <text x="574" y="372" font-size="10.5" fill="#b45309" font-weight="700">• 2,800 → 19,794 tok/s · 16卡均值96.5%</text>
+            <text x="574" y="388" font-size="10.5" fill="#475569">• 96% Prefix Cache 命中 + 断点续传</text>
+
+            <!-- Stage 4 boxes -->
+            <rect x="849" y="58" width="247" height="106" rx="9" fill="#fff" stroke="#34d399" stroke-width="1.5"/>
+            <text x="859" y="78" font-size="12" font-weight="700" fill="#064e3b">匿名重放 + 官方 Playwright MCP</text>
+            <text x="859" y="96" font-size="10.5" fill="#475569">• 全新隔离 Venv 托管 127.0.0.1:8765</text>
+            <text x="859" y="111" font-size="10.5" fill="#475569">• 禁用 browser_run_code · 禁读源码</text>
+            <text x="859" y="126" font-size="10.5" fill="#475569">• 40次调用预算 · 900s硬超时 · 盲评</text>
+            <text x="859" y="141" font-size="10.5" fill="#047857" font-weight="600">• 实操 UI/双视口(1440×900 &amp; 390×844)</text>
+            <text x="859" y="155" font-size="10.5" fill="#475569">• SwiftShader Headless WebGL 渲染</text>
+
+            <rect x="849" y="178" width="247" height="104" rx="9" fill="#fff" stroke="#6ee7b7"/>
+            <text x="859" y="198" font-size="12" font-weight="700" fill="#064e3b">证据链密码学核验 (score-eval.py)</text>
+            <text x="859" y="216" font-size="10.5" fill="#475569">• 解析 Codex 原生 agent.events.jsonl</text>
+            <text x="859" y="231" font-size="10.5" fill="#475569">• SHA-256 比对引用截图 vs MCP 图像块</text>
+            <text x="859" y="246" font-size="10.5" fill="#475569">• 强制 ≥5调用 / ≥3真图 / resize / UI交互</text>
+            <text x="859" y="262" font-size="10.5" fill="#be123c" font-weight="600">• 根除 Judge 编造截图/只看DOM瞎打分</text>
+
+            <rect x="849" y="296" width="247" height="104" rx="9" fill="#fff" stroke="#6ee7b7"/>
+            <text x="859" y="316" font-size="12" font-weight="700" fill="#064e3b">解耦计分输出 (Zero Model Call)</text>
+            <text x="859" y="334" font-size="10.5" fill="#475569">• 五维(0-4): 空间35/指令25/交互20/视10/稳10</text>
+            <text x="859" y="349" font-size="10.5" fill="#475569">• 门控解耦: infra ≠ runtime ≠ scene ≠ must</text>
+            <text x="859" y="364" font-size="10.5" fill="#475569">• 基础设施故障留 null，绝不伪造 0 分</text>
+            <text x="859" y="380" font-size="10.5" fill="#047857" font-weight="600">• 输出 Q_vlm / end_to_end_Q / full_pass</text>
+
+            <!-- Connecting Arrows -->
+            <line x1="255" y1="184" x2="296" y2="184" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-p)"/>
+            <line x1="520" y1="364" x2="540" y2="364" stroke="#64748b" stroke-width="1.8"/>
+            <line x1="540" y1="364" x2="540" y2="106" stroke="#64748b" stroke-width="1.8"/>
+            <line x1="540" y1="106" x2="561" y2="106" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+
+            <line x1="805" y1="106" x2="846" y2="106" stroke="#047857" stroke-width="2" marker-end="url(#arr-e)"/>
+            <line x1="407" y1="134" x2="407" y2="146" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="407" y1="226" x2="407" y2="238" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="407" y1="314" x2="407" y2="326" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+            <line x1="972" y1="164" x2="972" y2="176" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-e)"/>
+            <line x1="972" y1="282" x2="972" y2="294" stroke="#047857" stroke-width="1.5" marker-end="url(#arr-e)"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 1.2 Creation Pipeline -->
+      <div class="card" id="p1-creation">
+        <h3>🧬 1.2 数据创建管线（四条造题路径 + 七阶段准入闸门）</h3>
+        <p>面试时不要只背“我们爬了 GitHub 生成题目”，要讲清楚<strong>为什么设计四条互补的数据源</strong>，以及<strong>如何防止合成题目出现数学幻觉、隐蔽要求和无法启动的垃圾基线</strong>：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>造题路径</th>
+                <th>上游数据源与采样机制</th>
+                <th>核心构造逻辑与防污染约束</th>
+                <th>已落地规模与关键实证指标</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>① 精标种子集</strong><br><span class="tag tag-blue">Original 30</span></td>
+                <td>人工编写的 30 道高质量 Web3D 题目（如 <code>mechanical-watch-explorer</code>、<code>art-studio-3d</code>、<code>room-planner-3d</code>）</td>
+                <td>23 道 <code>constrained</code>（含 <code>must_assertions</code>）+ 7 道 <code>open</code>，共 164 条 T 检查项；每题配 GPT-6.1-sol 参考 demo</td>
+                <td>用作 Judge 对比基准（DeepSeek/Gemma/Kimi 30×2 盲评）与 720 条压测轨迹基线</td>
+              </tr>
+              <tr>
+                <td><strong>② GitHub Repofind 仓库衍生管线</strong><br><span class="tag tag-green">主力 · ecc8882</span></td>
+                <td><strong>1,193,028 行</strong> Repofind Parquet（27,443 Three.js + 1,165,585 通用前端）→ 限流并发 ≤2 拉取固定 Commit 代码切片（≤14KB/文件）</td>
+                <td>
+                  • <strong>6 能力家族路由</strong>：<code>parametric_geometry</code>、<code>scene_transforms</code>、<code>spatial_constraints</code>、<code>persistence</code>、<code>cameras_picking</code>、<code>animation_data</code><br>
+                  • <strong>3 表达风格</strong>（UUIDv5 哈希无状态 1:1:1 分配）：<code>technical</code>(150-400词) / <code>casual</code>(40-180词) / <code>specific</code>(250-550词，带精确坐标/公式/容差 + 可选 <code>window.&lt;fn&gt;()</code>)<br>
+                  • <strong>编辑题真实 PR/Issue 挖掘</strong>：回退至 <code>baseline_commit</code>，严禁泄露 PR 链接与修复 commit<br>
+                  • <strong>强契约防幻觉</strong>：单轮无工具生成；2–4 条源码实现原句引用（禁引 README）；每条检查的 <code>requirement_quote</code> 必须是题面精确连续子串（杜绝隐藏考核点）
+                </td>
+                <td>
+                  • Kimi K3.1 Pro 主库已扩容至 <strong>5,455 题</strong>（2,837 创建 + 2,618 修改）；Batch14 482 请求中 429 draft (89%) → 403 过静态审校 (312 perfect + 91 修复 minor)<br>
+                  • DeepSeek V4.1 Flash 吞吐试点：100并发中位延迟 105.8s；400并发产出 230/400 draft（首轮合规率 ~54%，慢于 Kimi 准确率但快 6–7×）
+                </td>
+              </tr>
+              <tr>
+                <td><strong>③ Fubin 3D 资产种子管线</strong><br><span class="tag tag-cyan">Asset-Seeded</span></td>
+                <td>本地 <code>/public/fubin/3D_20261028</code> 19 个集合中分层抽取 14 类（PolyHaven 2,387、ABO 7,953 GLB、Objaverse 79.8万、DeepCAD 17.8万、Three.js/Blender/Maya/ZBrush 文档等）</td>
+                <td>为保持 <code>requires_vision: false</code>（纯文本模型可解），脚本 <code>prepare_fubin.py</code> 解析 glTF/GLB 二进制 JSON 头，提取 <code>nodes / mesh_count / material_names / position_accessor_bounds</code> 纯文本清单，严禁依赖目视识别未命名部位</td>
+                <td>100 题试点：82 有效草稿 → 30 perfect + 46/47 自动修复 = <strong>76 过审</strong>；双管线 200 题对比 Rollout 中 GitHub 完成率 96% vs Fubin 88%</td>
+              </tr>
+              <tr>
+                <td><strong>④ Open-Creative 开放创意池</strong><br><span class="tag tag-violet">3K + 7K 扩容</span></td>
+                <td>不给任何源码仓库、不抄袭 AA-3D；用 <strong>6 大主题 × 5 创意透镜 × 10 槽位</strong> = 300 批次批量生成原创自然语言创意 Brief（双语）</td>
+                <td><code>author.py</code> 内置严格正则守卫：拦截任何泄露工程规格的词汇（<code>window.</code> / <code>data-testid</code> / <code>1e-</code> / <code>tolerance</code> / <code>BoxGeometry</code> / 编号列表），确保是真正的“创意审美与体验任务”</td>
+                <td>已生成 <strong>3,000 + 7,000</strong> 开放创意题；3,000 题已跑完首轮 800 并发大车队探索，沉淀 2,340 份归档绑定</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout callout-amber">
+          <strong class="title">💡 面试加分细节：造题环节踩过的最深坑（展现工程实战深度！）</strong>
+          <ol style="margin-bottom:0;">
+            <li><strong>“通过 Schema 校验 ≠ 数学正确”</strong>：我们在 Kimi/DeepSeek 造题审计中发现，LLM（连同 LLM 审稿人！）经常编造看似合理的 3D 坐标/矩阵/碰撞结果（如旋转立方体角点超界 <code>Z=6.1739&gt;6.0</code>、射线沿单轴而非单位方向偏移、默认参数越界、网格计数错误）。因此准入闸门明确要求<strong>独立 Python/JS 确定性脚本重算所有期望数值</strong>。</li>
+            <li><strong>“静态源码存在 ≠ 离线基线能启动”</strong>：编辑题冷启动探针实测中，仅 <strong>12/44（DeepSeek 组）</strong> 和 <strong>13/81（Kimi 组）</strong> 历史编辑基线能在 <code>--network none</code> 下零报错渲染出 WebGL Canvas。这是推动我们建立离线启动闸门 + ACS Gym 多版本 Node 镜像的直接动因。</li>
+            <li><strong>审校器自身超时/截断不能混为“题目不可用”</strong>：100 题试点首次静态审校出现 37 例 <code>review_status=error</code>（35 例空回复 + 2 例 JSON 截断，原因是 8,192 completion budget 不够），原脚本直接标成 <code>unusable</code> 造成误杀；改进后严格分离 <code>review_error</code> 与语义淘汰，并用 16K→32K 阶梯预算无损恢复。</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 1.3 Evaluation Pipeline -->
+      <div class="card" id="p1-eval">
+        <h3>🔎 1.3 评估管线（Agentic VLM Judge + 密码学级证据核验）</h3>
+        <div class="grid-2">
+          <div>
+            <h4>1. 不可变 Prompt 拼装（7 段确定性冻结）</h4>
+            <p style="font-size:13.5px;color:var(--text-2);"><code>scripts/evaluate.py</code> / <code>judge.py</code> 不做任何二次 LLM 改写，按固定顺序拼接 7 段并冻结 <code>prompt.md</code>、<code>common-rubric.json</code>、<code>rubric.json</code>、<code>judgment.schema.json</code> 与 <code>playwright-mcp.json</code>：</p>
+            <ol style="font-size:13.5px;color:var(--text-2);">
+              <li><code>Evaluator protocol</code>（不可信页面防注入、禁读源码/模型名、操作与降级规范）</li>
+              <li><code>Original task</code>（原始 <code>instruct.md</code> 全文）</li>
+              <li><code>Common rubric</code>（五维权重 + 0–4 整数锚点 + G01–G05）</li>
+              <li><code>Task rubric</code>（<code>T01–Tn</code> 含 requirement/action/expected/dimension + <code>must_assertions</code> + Scenarios <code>S01–Sn</code>）</li>
+              <li><code>Task guidance</code>（套件 <code>prompts/vlm.md</code> 或题目覆写）</li>
+              <li><code>Additional guidance</code>（补充检查项）</li>
+              <li><code>Run</code>（匿名 URL、900s 硬超时、40 次浏览器调用建议预算）</li>
+            </ol>
+          </div>
+          <div>
+            <h4>2. 五维加权 + 独立门控 + SHA-256 防幻觉核验</h4>
+            <div class="formula-box">
+              Q_vlm = round( (25·s_inst + 35·s_spat + 20·s_inter + 10·s_vis + 10·s_stab) / 4 , 1 )
+            </div>
+            <ul style="font-size:13.5px;color:var(--text-2);">
+              <li><strong>严密隔离</strong>：Candidate Venv 关闭后，在<strong>全新隔离容器</strong>匿名托管 <code>127.0.0.1:8765</code>；挂载官方 <code>@playwright/mcp@0.0.84</code>，<strong>禁用 <code>browser_run_code</code></strong>，仅允许 UI 工具与只读 <code>browser_evaluate</code> 探针。</li>
+              <li><strong>密码学级防造假（<code>score-evaluation.py</code>）</strong>：遍历 Codex 原生 <code>agent.events.jsonl</code>，提取所有 Playwright MCP 真实返回的 <code>image</code> content block 计算 <strong>SHA-256 集合</strong>；Judge 在 <code>judgment.json</code> 中引用的每一张截图文件都必须哈希命中该集合！强制 ≥5 次浏览器调用、≥3 张真图、必须调用 <code>browser_resize</code>（1440×900 &amp; 390×844）且必须有真实 UI 交互动作。</li>
+              <li><strong>门控严格解耦</strong>：<code>infra_status=ERROR</code> 永远置 <code>null</code>（绝不污蔑模型为 0 分）；可运行但无真 3D 的页面保留网页质量分，但 <code>spatial=0</code> 且 <code>end_to_end_Q_vlm=0</code>；约束题 <code>full_task_pass</code> 要求 <code>infra=NORMAL</code> 且 <code>runtime / scene / must</code> 全部 <code>PASS</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.4 Infra Highlights -->
+      <div class="card" id="p1-infra">
+        <h3>⚡ 1.4 规模化工程基建亮点（面试官极看重的 System + Infra 能力）</h3>
+        <div class="grid-3">
+          <div class="mini-card">
+            <h4>🐳 Web3DBench ACS Gym v1</h4>
+            <p>使用 digest-pinned Kaniko 构建不可变基础镜像：预装 <strong>7 个官方校验 Node 版本</strong>、Yarn 1.22.22、pnpm 9.15.9、GCC/G++/Make/ALSA + Playwright Chromium。通过 <code>gym-exec</code> 显式切换运行时，并用 <strong>SHA-256 绑定 <code>node_modules</code> 依赖快照缓存</strong>，冷装 <strong>110.61s / 35.74s</strong> → 热恢复 <strong>2.96s / 2.76s</strong>（依赖阶段提速 13–37×）。</p>
+          </div>
+          <div class="mini-card">
+            <h4>🚀 16×H200 PD 分离吞吐极限调优</h4>
+            <p>针对 8P+8D 部署中 P 卡闲置（前缀缓存命中率高达 <strong>96.0–96.5%</strong>）、公网 ACR 拉镜像超时和公网 K8s API 上传 44MB 慢的问题：① 切换 ACR VPC 与私网 K8s API；② 不重启 GPU 引擎，用 Caddy 2.11.9 <code>least_conn</code> + P 实例 <code>max_requests=12</code> 有上限直连分流。吞吐从 <strong>2,800 → 19,794 tok/s</strong>，全 16 卡稳态均值达 <strong>96.5%</strong>。</p>
+          </div>
+          <div class="mini-card">
+            <h4>🔬 严谨审计文化（不虚报、不混池）</h4>
+            <p>所有关键假设均有可复现审计脚本背书：<strong>DeepSeek 模态审计</strong>（代理层抓包验证 6/6 Judge 与 4/6 Worker 真实发送了 HTTP 200 图片 payload，并做随机 6 字符 OCR 活体探针）；<strong>Judge 分歧根因审计</strong>（区分 <code>window.scrollTo</code> 漏测滚轮事件、误扣无要求控件、物理未充分验证三类失效）；<strong>零数据污染</strong>（失败重试保留首轮记录，不合并不同协议结果）。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.5 Three-Way Comparison -->
+      <div class="card" id="p1-compare">
+        <h3>⚖️ 1.5 三大 3D 评测体系深度对比：Web3DBench vs Frontier3DBench vs AA-3D</h3>
+        <p class="muted">切换下方维度标签，精确把握三者在定位、数据源、评测协议、成本与亮点上的本质差异。</p>
+
+        <div class="tab-bar" data-tabs="cmp">
+          <button class="tab-btn active" data-target="cmp-overview">核心全景对比表</button>
+          <button class="tab-btn" data-target="cmp-f3d">精读 Frontier3DBench (2611.09017)</button>
+          <button class="tab-btn" data-target="cmp-aa3d">精读 Artificial Analysis AA-3D</button>
+          <button class="tab-btn" data-target="cmp-radar">五维能力雷达图</button>
+        </div>
+
+        <!-- Tab 1: Overview Table -->
+        <div class="tab-panel active" id="cmp-overview">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:14%;">对比维度</th>
+                  <th style="width:29%;background:var(--primary-soft);color:var(--primary);">Web3DBench（我们的体系）</th>
+                  <th style="width:29%;">Frontier3DBench (arXiv:2611.09017)</th>
+                  <th style="width:28%;">AA-3D v1.0 (Artificial Analysis)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>核心定位与生态</strong></td>
+                  <td><strong>可扩展数据引擎 + 评测基准</strong>；聚焦 <strong>Web 3D 前端（Three.js/R3F/WebGL）</strong>，同时覆盖从零创建与真实仓库代码修改</td>
+                  <td><strong>统一层级 3D 学术 Benchmark</strong>；聚焦专业工业引擎 <strong>Blender 5.2.1 (L1/L2) + Unreal Engine 5.8.3 (L3)</strong></td>
+                  <td><strong>独立商业排行榜（Arena 式）</strong>；聚焦多模态 Agent 从文字 Brief 交付可交互 <strong>Three.js 3D Web 体验</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>任务规模与分类</strong></td>
+                  <td>• 精标种子 <strong>30 题</strong><br>• 仓库合成 <strong>5,455 题</strong>（创建 2,837 + 修改 2,618），6 能力族 × 3 风格<br>• Fubin 资产种子 100 试点<br>• Open 创意池 <strong>3,000 + 7,000 题</strong></td>
+                  <td><strong>145 题 / 9 类 / 3 层级</strong>：<br>• L1 物体(65)：Text2Code(15) / Img2Code(25) / SingleView(25)<br>• L2 场景(65)：Brief2Scene(20) / Ref2Scene(10) / RealPhoto(25) / SceneEdit(10)<br>• L3 开放世界(15)：Text2Env(5) / Img2Env(10)</td>
+                  <td><strong>55 题 / 7 领域</strong>：地标建筑、机械装置、自然现象、生命体、游戏体育、太空、故事奇幻（如可玩弹球机、克尔黑洞、机械蜻蜓、鹈鹕骑车）</td>
+                </tr>
+                <tr>
+                  <td><strong>数据来源与可扩展性</strong></td>
+                  <td><strong>全自动、无限可扩展（万级）</strong>：119 万 GitHub Parquet + 真实 PR/Issue 挖掘 + 本地 3D 资产清单 + 创意矩阵，带静态审校与自动修复</td>
+                  <td><strong>人工策展 + GPT-6-astra 扩写（百级）</strong>：公开 3D 模型(.glb/.blend)、实拍照片、游戏截图、全景投影 + 手写交互契约</td>
+                  <td><strong>人工精心策划（55 题闭源）</strong>：固定短/长 Brief，注重创意与趣味体验，不公开完整长 Prompt 防刷榜</td>
+                </tr>
+                <tr>
+                  <td><strong>Candidate 模态与沙箱</strong></td>
+                  <td>• <strong>设计为 <code>requires_vision: false</code> 纯文本可解</strong>（亦支持多模态）；<br>• UAE + Codex + Aliyun ACS K8s + <code>web3d-gym-v1</code> 依赖缓存，3600s 预算；<br>• <strong>包含真实复杂前端工程仓库编辑</strong></td>
+                  <td>• <strong>视觉+代码多模态 Agent</strong>（按各家原生 Harness：Codex / Claude Code / Kimi CLI / DSH / ZCode）；<br>• Docker 无网：L1/L2 (2CPU/4GB, 32h/6次重试)；L3 (8CPU/64GB/1GPU, 24h)</td>
+                  <td>• <strong>统一开源 Harness <code>Stirrup</code></strong>；<br>• 严格无网沙箱：4CPU / 8GB / <strong>无GPU</strong>，≤250 轮或 3 小时，产出 ≤200MiB；<br>• 内置 Three.js 0.186 + Rapier 物理 + Blender 4.5 + CC0 资产库 + Headless 自查</td>
+                </tr>
+                <tr>
+                  <td><strong>评测主体与核心方法</strong></td>
+                  <td><strong>完全自动化 Agentic VLM 交互评测</strong>：独立容器托管 + 官方 Playwright MCP 实时操作（点击/拖拽/滚轮/双视口/刷新）+ <strong>SHA-256 原生截图证据校验</strong> + 五维 0-4 锚点 &amp; Must 门控</td>
+                  <td><strong>三合一混合自动评测（外观+结构+行为）</strong>：<br>• 渲染图 VLM 评分（GPT-6-astra medium）<br>• 像素/几何指标（SSIM/色彩/边缘/2D框定位 <i>L</i> + 4 种子重跑最差值 <i>D</i>）<br>• UE 独立 Observer 实测行走/穿透/状态机流转</td>
+                  <td><strong>全人工盲评成对偏好（Human Arena）</strong>：<br>• 自动 60s 首帧非空白检查 + 人工准入初审<br>• 招募评审团盲评 A/B，<strong>强制每场景交互 ≥30s</strong><br>• 1/4 强共识质检题踢出敷衍评审<br>• <strong>23K+ 有效投票</strong> → Bradley-Terry MLE Elo + 95% CI</td>
+                </tr>
+                <tr>
+                  <td><strong>人类一致性与区分度</strong></td>
+                  <td>⚠️ <strong>当前最大待改进点</strong>：尚缺人类金标（<code>Q_human: PENDING</code>）；0-4 整数锚点导致 Creation 右偏（61.7%≥80），DeepSeek 自重复 Spearman=0.553、MAE=5.19</td>
+                  <td>✅ <strong>极强区分度与已校准</strong>：8 名评审 × 45 题（360 排序），自动分与人类 Kendall <strong>τ_b = 0.727</strong>（高于人类互评 0.679！），Top-1 一致率 79.2%；Top 模型总分仅 <strong>66.02/100</strong>，上升空间大</td>
+                  <td>✅ <strong>体验黄金标准</strong>：Elo 从 583 到 1318 拉开 735 分巨大梯度；与 AA 通用智力指数相关 <strong>r = 0.92</strong>；但人工投票<strong>不可用于在线 RL Reward</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>适用训练阶段</strong></td>
+                  <td>🏆 <strong>最适合大规模后训练（Mid-train / SFT / RLVR-GRPO）</strong>：万级多样任务 + 低成本无 GPU 沙箱 + 程序/Agent 自动闭环</td>
+                  <td>适合做<strong>高难度能力诊断评测集</strong>（尤其参考图重建、精准编辑与复杂长程状态机）；UE 24h+GPU 成本过高，难以直接规模化 RL</td>
+                  <td>适合做<strong>终极人类偏好榜单与 SFT 质量抽检标尺</strong>；人工评审延迟/成本决定其无法直接驱动大规模训练循环</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Frontier3DBench Deep Dive -->
+        <div class="tab-panel" id="cmp-f3d">
+          <div class="grid-2">
+            <div>
+              <h4>📐 Frontier3DBench 计分公式与硬核设计</h4>
+              <div class="formula-box">
+                S_overall = 0.30·S_L1 + 0.30·S_L2 + 0.40·S_L3<br>
+                Q_text  = 0.60·V + 0.30·R + 0.10·D<br>
+                Q_ref   = 0.20·V + 0.50·I + 0.20·L + 0.10·D<br>
+                Q_edit  = 0.20·V + 0.20·R + 0.10·D + <strong>0.30·T + 0.20·P</strong><br>
+                Q_world = 0.60·A + 0.20·F + 0.05·G + 0.15·H
+              </div>
+              <ul style="font-size:13.5px;color:var(--text-2);">
+                <li><strong>最值得我们借鉴的 4 个设计</strong>：
+                  <ol>
+                    <li><strong>编辑题显式拆解 <i>T</i> (Target Modification 30%) + <i>P</i> (Preservation 20%)</strong>：精准衡量“该改的改对了吗 + 不该改的保护住了吗”，解决我们 <code>3d-web-modification</code> 容易破坏原有功能的痛点。</li>
+                    <li><strong>最差变体木桶效应 <i>D</i> = min<sub><i>v</i> ∈ 𝒱</sub> Σ <i>b</i><sub><i>j</i></sub> <i>c</i><sub><i>jv</i></sub>(1 − <i>e</i><sub><i>jv</i></sub>)</strong>：跑 baseline + 3 次随机种子重跑（以及 GLB 导出），取最弱项作为细节分，直接封杀侥幸碰运气与非确定性代码。</li>
+                    <li><strong>参考图像素+定位硬指标 (<i>I</i> &amp; <i>L</i>)</strong>：多尺度 SSIM(0.45) + 4×4 网格色彩(0.25) + 色调(0.15) + 对称边缘(0.15)，配合区域加权 0.90 与边界框定位 <i>L</i>（含多画/漏画惩罚）。</li>
+                    <li><strong>L3 独立 Observer 行为测试 (<i>G</i> &amp; <i>H</i>)</strong>：不仅测局部机关（<i>H</i><sub>local</sub> 均分 83.08），更测<strong>运动净空/无穿模（均分仅 20.82！）</strong>和<strong>禁止瞬移/重置的端到端状态工作流（均分仅 30.26！）</strong>。</li>
+                  </ol>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4>📊 11 模型核心榜单与瓶颈发现</h4>
+              <div class="bar-row"><span><strong>GPT-6.1-sol</strong> ($1.01)</span><div class="bar-track"><div class="bar-fill" style="width:66.02%;background:#4338ca;"></div></div><strong>66.02</strong></div>
+              <div class="bar-row"><span><strong>GPT-6-astra</strong> ($5.58)</span><div class="bar-track"><div class="bar-fill" style="width:63.85%;background:#0891b2;"></div></div><strong>63.85</strong></div>
+              <div class="bar-row"><span>Claude Opus 5.5 ($21.17)</span><div class="bar-track"><div class="bar-fill" style="width:62.29%;background:#6366f1;"></div></div><span>62.29</span></div>
+              <div class="bar-row"><span>DeepSeek-v4.1-Flash ($0.45)</span><div class="bar-track"><div class="bar-fill" style="width:57.45%;background:#059669;"></div></div><span>57.45</span></div>
+              <div class="bar-row"><span>Kimi-K3.1-Pro ($1.54)</span><div class="bar-track"><div class="bar-fill" style="width:55.96%;background:#0d9488;"></div></div><span>55.96</span></div>
+              <div class="bar-row"><span>MiniMax-M3.1-Flash ($0.61)</span><div class="bar-track"><div class="bar-fill" style="width:52.55%;background:#64748b;"></div></div><span>52.55</span></div>
+              <div class="bar-row"><span>Qwen3.8-Max ($5.79)</span><div class="bar-track"><div class="bar-fill" style="width:46.03%;background:#94a3b8;"></div></div><span>46.03</span></div>
+              <div class="bar-row"><span>Doubao-Seed ($1.45)</span><div class="bar-track"><div class="bar-fill" style="width:42.94%;background:#cbd5e1;"></div></div><span>42.94</span></div>
+
+              <div class="callout callout-cyan" style="margin-top:14px;">
+                <strong class="title">两大核心研究结论（面试高频可引！）</strong>
+                1. <strong>参考重建远难于文本生成</strong>：Qwen3.8-Max 的 Text2Code 高达 81.98（几乎追平 Sol 82.10），但单图重建暴跌至 37.34——说明“编一个合理的 3D 场景”远容易于“忠实还原指定几何与视觉细节”。<br>
+                2. <strong>局部机关强 vs 协同长程弱</strong>：L3 局部机关平均 83.08，但运动避碰仅 20.82、持久状态流仅 30.26。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: AA-3D Deep Dive -->
+        <div class="tab-panel" id="cmp-aa3d">
+          <div class="grid-2">
+            <div>
+              <h4>🏆 AA-3D v1.0 实时榜单与评测机制</h4>
+              <div class="bar-row"><span><strong>#1 GPT-6.2 Astra</strong></span><div class="bar-track"><div class="bar-fill" style="width:96%;background:#4338ca;"></div></div><strong>1318 ±31</strong></div>
+              <div class="bar-row"><span><strong>#2 Claude Fable 5.2</strong></span><div class="bar-track"><div class="bar-fill" style="width:90%;background:#6d28d9;"></div></div><strong>1271 ±25</strong></div>
+              <div class="bar-row"><span><strong>#3 GPT-6.2 Sol</strong></span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#0891b2;"></div></div><strong>1259 ±28</strong></div>
+              <div class="bar-row"><span><strong>#4 Gemini 4 Neon</strong></span><div class="bar-track"><div class="bar-fill" style="width:86%;background:#059669;"></div></div><strong>1246 ±31</strong></div>
+              <div class="bar-row"><span>#5 Claude Sonnet 5.5</span><div class="bar-track"><div class="bar-fill" style="width:80%;background:#64748b;"></div></div><span>1204 ±28</span></div>
+              <div class="bar-row"><span>#14 Kimi K3.1 Pro</span><div class="bar-track"><div class="bar-fill" style="width:68%;background:#0d9488;"></div></div><span>1112 ±29</span></div>
+              <div class="bar-row"><span>#17 GPT-6 Luna ($0.20)</span><div class="bar-track"><div class="bar-fill" style="width:55%;background:#94a3b8;"></div></div><span>1000 (锚)</span></div>
+              <div class="bar-row"><span>#30 Nemotron 3 Ultra</span><div class="bar-track"><div class="bar-fill" style="width:18%;background:#e11d48;"></div></div><span>583 ±39</span></div>
+              <p class="muted" style="margin-top:8px;">30 模型 · 23K+ 招募评审团盲评投票（公开页投票不计入榜单）· Bradley-Terry MLE + Sandwich 95% CI</p>
+            </div>
+            <div>
+              <h4>🔍 AA-3D 揭示的 4 个极高价值行为信号（直接指导我们的后训练！）</h4>
+              <ul style="font-size:13.5px;color:var(--text-2);">
+                <li><strong>早做视觉自检是第一驱动力（Spearman r = 0.82）</strong>：Top-5 模型中位在第 <strong>10–13 轮</strong>就截图自检（89%+ 场景 ≤20 轮首检），而纯文本模型（GLM-5.3、Nemotron 3）因无法看图大幅垫底！👉 <em>直接启示：后训练必须教 Agent 尽早“写→渲→看→改”闭环（Render-Inspect-Refine）！</em></li>
+                <li><strong>可交互控件丰富度强相关 Elo（Pearson r = 0.90）</strong>：Top-5 场景中位有 <strong>15–20 个可见交互控件</strong>，垫底模型仅 6–8 个。</li>
+                <li><strong>与通用智力高度同构（Pearson r = 0.92）</strong>：AA-3D Elo 与 Artificial Analysis Intelligence Index 相关性高达 0.92，超过 Terminal-Bench 4.0 (0.81) 与 SciCode (0.76)——证明<strong>3D Web Agent 是极佳的综合智能训练场</strong>！</li>
+                <li><strong>图像细节与阴影的客观特征信号</strong>：86 项特征中 11 项通过 5% FDR 检验（1280×720 10秒截图的 JPEG 压缩大小、Sobel 边缘占比、Laplacian 锐度方差、16×16 空白块比例、抗锯齿、阴影贴图 +2.7 胜率点）。👉 <em>这些全是廉价可计算的辅助视觉特征！</em></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: SVG Comparison Matrix -->
+        <div class="tab-panel" id="cmp-radar">
+          <div class="diagram-box">
+            <svg viewBox="0 0 880 340" width="880" height="340" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+              <!-- Radar background on left -->
+              <g transform="translate(220,175)">
+                <!-- Hexagons for 6 axes -->
+                <polygon points="0,-120 104,-60 104,60 0,120 -104,60 -104,-60" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+                <polygon points="0,-90 78,-45 78,45 0,90 -78,45 -78,-45" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+                <polygon points="0,-60 52,-30 52,30 0,60 -52,30 -52,-30" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+                <polygon points="0,-30 26,-15 26,15 0,30 -26,15 -26,-15" fill="none" stroke="#e2e8f0" stroke-width="1"/>
+                <!-- Axes -->
+                <line x1="0" y1="0" x2="0" y2="-120" stroke="#94a3b8"/>
+                <line x1="0" y1="0" x2="104" y2="-60" stroke="#94a3b8"/>
+                <line x1="0" y1="0" x2="104" y2="60" stroke="#94a3b8"/>
+                <line x1="0" y1="0" x2="0" y2="120" stroke="#94a3b8"/>
+                <line x1="0" y1="0" x2="-104" y2="60" stroke="#94a3b8"/>
+                <line x1="0" y1="0" x2="-104" y2="-60" stroke="#94a3b8"/>
+                <!-- Labels -->
+                <text x="0" y="-132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">数据可扩展性 (万级)</text>
+                <text x="112" y="-62" text-anchor="start" font-size="11.5" font-weight="700" fill="#334155">真实仓库编辑能力</text>
+                <text x="112" y="68" text-anchor="start" font-size="11.5" font-weight="700" fill="#334155">训练闭环/低成本</text>
+                <text x="0" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">交互行为深度验证</text>
+                <text x="-112" y="68" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">人类偏好/区分度</text>
+                <text x="-112" y="-62" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">多模态视觉保真</text>
+
+                <!-- Web3DBench: Scale 95%, RepoEdit 95%, RL-ready 92%, Interact 80%, Discrim 45%, VisionRef 40% -->
+                <polygon points="0,-114 99,-57 96,55 0,96 -47,27 -42,-24" fill="rgba(67,56,202,0.22)" stroke="#4338ca" stroke-width="2.5"/>
+                <!-- Frontier3DBench: Scale 35%, RepoEdit 55%, RL-ready 30%, Interact 95%, Discrim 88%, VisionRef 95% -->
+                <polygon points="0,-42 57,-33 31,18 0,114 -92,53 -99,-57" fill="rgba(8,145,178,0.18)" stroke="#0891b2" stroke-width="2.2" stroke-dasharray="6,3"/>
+                <!-- AA-3D: Scale 20%, RepoEdit 10%, RL-ready 25%, Interact 85%, Discrim 98%, VisionRef 85% -->
+                <polygon points="0,-24 10,-6 26,15 0,102 -102,59 -88,-51" fill="rgba(217,119,6,0.16)" stroke="#d97706" stroke-width="2.2" stroke-dasharray="2,3"/>
+              </g>
+
+              <!-- Legend & Takeaway on right -->
+              <g transform="translate(470,45)">
+                <text x="0" y="0" font-size="14" font-weight="800" fill="#0f172a">三方生态位互补总结（面试必背）</text>
+                <rect x="0" y="22" width="16" height="10" rx="2" fill="#4338ca"/>
+                <text x="24" y="31" font-size="12.5" font-weight="700" fill="#4338ca">Web3DBench（训练数据工厂 + 自动化交互评测）</text>
+                <text x="24" y="49" font-size="11.5" fill="#475569">强在万级自动合成、真实 GitHub 编辑题、纯文本可解、</text>
+                <text x="24" y="65" font-size="11.5" fill="#475569">无 GPU 低成本 Gym、密码学截图取证；弱在 Rubric 区分度。</text>
+
+                <rect x="0" y="92" width="16" height="10" rx="2" fill="#0891b2"/>
+                <text x="24" y="101" font-size="12.5" font-weight="700" fill="#0891b2">Frontier3DBench（工业级多层级诊断标尺）</text>
+                <text x="24" y="119" font-size="11.5" fill="#475569">强在 Blender+UE 工业引擎、参考图重建、T+P 编辑拆解、</text>
+                <text x="24" y="135" font-size="11.5" fill="#475569">多随机种子最差值 D 与人类 τ_b=0.727；弱在规模与训练成本。</text>
+
+                <rect x="0" y="162" width="16" height="10" rx="2" fill="#d97706"/>
+                <text x="24" y="171" font-size="12.5" font-weight="700" fill="#d97706">AA-3D v1.0（人类体验黄金 Arena）</text>
+                <text x="24" y="189" font-size="11.5" fill="#475569">强在 30s 交互盲评 + 23K 投票 Bradley-Terry Elo 梯度极大、</text>
+                <text x="24" y="205" font-size="11.5" fill="#475569">行为归因洞察深；弱在 55 题闭源、纯人工无法进入 RL 闭环。</text>
+
+                <rect x="0" y="228" width="390" height="58" rx="9" fill="#ecfdf5" stroke="#a7f3d0"/>
+                <text x="12" y="248" font-size="12" font-weight="700" fill="#047857">🎯 我们的演进融合方向（给面试官画路线图）</text>
+                <text x="12" y="266" font-size="11.5" fill="#065f46">用 Web3DBench 的万级引擎 + 吸收 Frontier3DBench 的</text>
+                <text x="12" y="280" font-size="11.5" fill="#065f46">确定性程序探针(R/T/P/H) + 吸收 AA-3D 的 Pairwise 排序与早检习惯！</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1.6 Highlights vs Honest Gaps -->
+      <div class="card" id="p1-highlights">
+        <h3>✨ 1.6 面试核心亮剑点 vs 诚实短板复盘（高情商回答模板）</h3>
+        <div class="grid-2">
+          <div class="callout callout-emerald" style="margin:0;">
+            <strong class="title">🚀 相对 Frontier3DBench &amp; AA-3D，我们的 5 大独家亮点</strong>
+            <ol style="font-size:13.5px;margin-bottom:0;">
+              <li><strong>从“百题静态榜”跃迁为“万级可训练数据工厂”</strong>：Frontier3DBench 只有 145 题、AA-3D 只有 55 题；我们拥有 Repofind 119万仓库衍生 + Fubin 3D资产清单 + Open-Creative 矩阵三条自动生产线（已沉淀 5,455 + 10K 题），天然适配 <strong>Mid-train / SFT / GRPO</strong>。</li>
+              <li><strong>独家覆盖“真实开源仓库级 3D 修改（Modification）”</strong>：AA-3D 全是从零创建；Frontier3DBench 仅有 10 道 Blender SceneEdit；我们有 <strong>2,618 道真实 GitHub PR/源码级 Three.js/R3F 仓库修改题</strong>，且改造了 ACS Gym + 依赖缓存支持复杂真实前端项目，更贴近真实 SWE + 3D 工程场景。</li>
+              <li><strong>面向纯文本模型的 <code>requires_vision: false</code> 契约设计</strong>：AA-3D 严重依赖多模态自检（纯文本模型垫底）；我们通过显式坐标系/容差/glTF 文本清单，将“3D 空间推理与程序化建模”从视觉依赖中解耦，同时支持开启多模态对比实验。</li>
+              <li><strong>全自动 Agentic 交互评测 + 密码学级防幻觉校验</strong>：AA-3D 依赖昂贵人工盲评无法用于 RL；Frontier3DBench 的 L1/L2 偏向静态多视角渲染；我们用独立容器 + 官方 Playwright MCP 实时点击/拖拽/双视口交互，并用 <strong>SHA-256 强制校验截图真实送达模型</strong>，实现完全自动化且抗幻觉的 Web3D 评测。</li>
+              <li><strong>生产级 Rollout 工程闭环</strong>：ACS Gym 依赖快照（110s→2.9s）、16×H200 PD 有上限分流（19,794 tok/s）、零污染审计与基础设施故障隔离（绝不把环境超时混成模型 0 分）。</li>
+            </ol>
+          </div>
+          <div class="callout callout-rose" style="margin:0;">
+            <strong class="title">🛡️ 主动承认的 4 个短板（提前预判面试官追问，顺势切入模块二！）</strong>
+            <ol style="font-size:13.5px;margin-bottom:0;">
+              <li><strong>Rubric 区分度不足与天花板效应</strong>：创建题 61.7% ≥ 80 分，DeepSeek vs Qwen4-Max 在 266 题配对上均分 89.10 vs 88.65（p=0.945 几乎拉不开），远不如 Frontier3DBench（最高 66.02）和 AA-3D Elo 梯度清晰。</li>
+              <li><strong>缺少人类金标校准（<code>Q_human: PENDING</code>）</strong>：尚未像 Frontier3DBench 那样建立 360 份人类排序算 Kendall τ_b，也未像 AA-3D 做过 23K 盲评投票。</li>
+              <li><strong>Judge 自身方差与探索鲁棒性问题</strong>：DeepSeek 自重复 Spearman 仅 0.553、MAE 5.19；部分 VLM Judge 会因用 <code>window.scrollTo</code> 代替真实滚轮或误加需求导致漏检/误判。</li>
+              <li><strong>视觉自检闭环尚未在 Candidate 侧系统释放</strong>：AA-3D 证明早做渲染自检相关性 r=0.82，而我们此前 Candidate 偏重纯文本闭环，下一步在多模态后训练中放开可控渲染自检将带来巨大增益。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART 2: POST-TRAINING SFT / MID-TRAIN / GRPO REWARD       -->
+    <!-- ========================================================= -->
+    <section class="section" id="part2">
+      <div class="section-header">
+        <span class="section-pill pill-emerald">模块二 · Part 2</span>
+        <h2>后训练组核心攻略：SFT / Mid-train 同源复用 &amp; 高区分度 GRPO Reward 设计</h2>
+      </div>
+
+      <!-- 2.1 Empirical Diagnosis -->
+      <div class="card" id="p2-diagnosis">
+        <h3>📉 2.1 实证诊断：为什么现有 Rubric 不能直接做 GRPO Reward？</h3>
+        <p>在后训练组面试中，<strong>拿真实分布数据做根因诊断</strong>比空谈“多维度加权”强 10 倍。以下是直接从你 <code>runs/web3d-new3395-deepseek-20261126/night/coverage.json</code>（5,309 条已评）和 <code>worker-comparison-20261126</code>（266 配对）算出的铁证：</p>
+
+        <div class="grid-2">
+          <div>
+            <h4>1. 天花板效应与离散坍缩（5,309 条实测分布）</h4>
+            <p class="muted" style="margin-top:0;">Creation (N=2,782, 均分 81.84, 中位 83.8) vs Modification (N=2,103, 均分 70.91, 中位 75.0)</p>
+            <div class="bar-row"><span><strong>100 分（满分堆积）</strong></span><div class="bar-track"><div class="bar-fill" style="width:10.9%;background:#e11d48;"></div></div><span>创建 <strong>10.9%</strong> / 改 2.1%</span></div>
+            <div class="bar-row"><span><strong>90 – 99.9 分</strong></span><div class="bar-track"><div class="bar-fill" style="width:24.1%;background:#f59e0b;"></div></div><span>创建 <strong>24.1%</strong> / 改 17.4%</span></div>
+            <div class="bar-row"><span><strong>80 – 89.9 分</strong></span><div class="bar-track"><div class="bar-fill" style="width:26.7%;background:#4338ca;"></div></div><span>创建 <strong>26.7%</strong> / 改 19.4%</span></div>
+            <div class="bar-row"><span>70 – 79.9 分</span><div class="bar-track"><div class="bar-fill" style="width:18.8%;background:#0891b2;"></div></div><span>创建 18.8% / 改 20.2%</span></div>
+            <div class="bar-row"><span>60 – 69.9 分</span><div class="bar-track"><div class="bar-fill" style="width:12.5%;background:#059669;"></div></div><span>创建 12.5% / 改 16.2%</span></div>
+            <div class="bar-row"><span>&lt; 60 分</span><div class="bar-track"><div class="bar-fill" style="width:7.0%;background:#64748b;"></div></div><span>创建 7.0% / 改 <strong>24.7%</strong></span></div>
+
+            <div class="callout callout-rose" style="margin-top:12px;">
+              <strong class="title">⚠️ 五维 0–4 锚点严重退化（Creation 2,782 题）</strong>
+              • <code>visual</code>：<strong>95.8%</strong> 挤在 3(67.3%) 和 4(28.5%)，0分 0%，1分 0.3%！<br>
+              • <code>spatial</code>：<strong>86.2%</strong> 挤在 3(34.4%) 和 4(51.8%)，超过一半拿满分！<br>
+              • <code>instruction</code>：<strong>85.2%</strong> 挤在 3–4；<code>stability</code>：<strong>84.2%</strong> 挤在 3–4。<br>
+              • <strong>跨模型无区分</strong>：DeepSeek vs Qwen4-Max（266 配对）均分 <strong>89.10 vs 88.65</strong>（p=0.945），两者都有 <strong>~35% 精确满分 100</strong>、52% ≥ 95！
+            </div>
+          </div>
+
+          <div>
+            <h4>2. 对 GRPO 数学公式的致命打击（SNR 崩塌）</h4>
+            <div class="formula-box">
+              GRPO 组内优势:  A_i = ( r_i - mean(r_1..G) ) / ( std(r_1..G) + ε )
+            </div>
+            <ul style="font-size:13.5px;color:var(--text-2);">
+              <li><strong>致命问题 ① 零方差死组（Zero-Variance Groups）</strong>：当组大小 <i>G</i> = 8 采样同一道创建题时，由于 0–4 分太粗、35% 样本 ≥ 90 分，很容易出现 8 条轨迹里 6–8 条同分（如全 95 或全 100），导致 σ<sub>G</sub> ≈ 0、<i>A</i><sub>i</sub> = 0，<strong>白烧大量多轮 Agent Rollout 算力却零梯度</strong>！</li>
+              <li><strong>致命问题 ② 裁判噪声吞没组内信号（SNR &lt; 1）</strong>：同题组内好坏差异可能只有 6–10 分，但实测 DeepSeek Judge 自重复 <strong>MAE = 5.19</strong>、<strong>Spearman 仅 0.553</strong>。噪声标准差 σ<sub>noise</sub> ≈ 6.5 与真实信号相当，导致 GRPO 的正负优势频繁<strong>符号翻转（Sign Flip）</strong>，把好轨迹压下去、把坏轨迹推上去！</li>
+              <li><strong>致命问题 ③ “伪满分”与 Reward Hacking 漏洞</strong>：因为 <code>score-evaluation.py</code> 是黑盒视觉判断，且 <code>Q_vlm</code> 与 <code>must_status</code> 脱钩，模型可以写一个漂亮外壳 + 假数据 HUD 骗取 <code>visual=4, stability=4, spatial=3</code> 拿到 80+ 分，却根本没算对物理/矩阵/碰撞！</li>
+              <li><strong>致命问题 ④ 延迟与吞吐不匹配</strong>：单次 Agentic VLM Judge 中位耗时 <strong>633–683 秒（10+ 分钟）</strong>，直接塞进在线 GRPO 同步 step 会让 GPU 严重空转等待。</li>
+            </ul>
+
+            <div class="callout callout-emerald" style="margin-top:10px;">
+              <strong class="title">💎 隐藏的金矿（仓库里已经有的强区分信号！）</strong>
+              在 5,309 条数据中，二值硬门控 <code>full_task_pass</code> 的通过率是 <strong>51.8% True vs 47.1% False</strong>（创建 61.3% / 修改 40.9%），正好处于 GRPO <strong>信息熵最大、梯度最肥的 0.4–0.6 黄金区间</strong>！而且合成题自带 <code>window.&lt;fn&gt;()</code> 与精确数值容差！
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.2 3-Tier Hybrid Reward Architecture -->
+      <div class="card" id="p2-reward">
+        <h3>🏆 2.2 面向 GRPO 的三层混合 Reward 架构设计（核心必答）</h3>
+        <p>回答“GRPO Reward 怎么设计”的最高境界是<strong>分层解耦（Tiered / Hierarchical Reward）</strong>：把能用代码确定性算清楚的<strong>全部从 VLM 手里剥离出来交给毫秒级 RLVR</strong>，把只能靠眼睛看的美感/空间体验交给<strong>相对比较式（Pairwise / Group-Listwise）视觉 Critic</strong>，再用硬门控与过程惩罚封死 Reward Hacking！</p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 1100 350" width="1100" height="350" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <!-- Gate L0 -->
+            <rect x="16" y="30" width="210" height="290" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="1.5"/>
+            <text x="30" y="56" font-size="13" font-weight="800" fill="#be123c">L0 · 确定性硬门控 (ms级)</text>
+            <text x="30" y="76" font-size="11" fill="#881337">不通过直接短路返回 ≤ 0</text>
+            <rect x="28" y="90" width="186" height="46" rx="7" fill="#fff" stroke="#fecdd3"/>
+            <text x="38" y="109" font-size="11" font-weight="700" fill="#0f172a">1. 构建与静态伺服 HTTP 200</text>
+            <text x="38" y="125" font-size="10" fill="#475569">无 console error / pageerror</text>
+            <rect x="28" y="146" width="186" height="50" rx="7" fill="#fff" stroke="#fecdd3"/>
+            <text x="38" y="165" font-size="11" font-weight="700" fill="#0f172a">2. 真 3D WebGL 渲染探针</text>
+            <text x="38" y="181" font-size="10" fill="#475569">非空 Canvas + DrawCall&gt;0 + 非纯色</text>
+            <rect x="28" y="206" width="186" height="50" rx="7" fill="#fff" stroke="#fecdd3"/>
+            <text x="38" y="225" font-size="11" font-weight="700" fill="#0f172a">3. 双视口不崩溃 + 零外网</text>
+            <text x="38" y="241" font-size="10" fill="#475569">1440×900 &amp; 390×844 无溢出/404</text>
+            <rect x="28" y="266" width="186" height="42" rx="7" fill="#be123c"/>
+            <text x="121" y="284" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Fail → R = -0.5 (或分段0.05)</text>
+            <text x="121" y="299" text-anchor="middle" font-size="10" fill="#ffe4e6">防黑屏/假壳骗分，省90% VLM算力</text>
+
+            <!-- Layer 1 RLVR -->
+            <rect x="252" y="30" width="275" height="290" rx="12" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1.5"/>
+            <text x="266" y="56" font-size="13" font-weight="800" fill="#047857">L1 · 程序化可验证 RLVR (1–5s)</text>
+            <text x="266" y="76" font-size="11" fill="#065f46">高信噪比核心主奖 · 零裁判方差</text>
+            <rect x="264" y="90" width="251" height="52" rx="7" fill="#fff" stroke="#a7f3d0"/>
+            <text x="274" y="109" font-size="11" font-weight="700" fill="#0f172a">A. 确定性 API &amp; 数学容差断言</text>
+            <text x="274" y="125" font-size="10" fill="#475569">调用 window.getState()/log_pick() 校验坐标/</text>
+            <text x="274" y="137" font-size="10" fill="#475569">矩阵/碰撞/边界/Reset 连续分 (通过率 k/M)</text>
+            <rect x="264" y="150" width="251" height="52" rx="7" fill="#fff" stroke="#a7f3d0"/>
+            <text x="274" y="169" font-size="11" font-weight="700" fill="#0f172a">B. Scene-Graph &amp; 帧间动态探针</text>
+            <text x="274" y="185" font-size="10" fill="#475569">注入只读 Hook 查 Mesh数/BoundingBox/阴影/</text>
+            <text x="274" y="197" font-size="10" fill="#475569">相机移动前后像素差(SSIM Δ)验证真 3D 视差</text>
+            <rect x="264" y="210" width="251" height="50" rx="7" fill="#fff" stroke="#a7f3d0"/>
+            <text x="274" y="229" font-size="11" font-weight="700" fill="#0f172a">C. 编辑题专属：Target(T) + Preservation(P)</text>
+            <text x="274" y="245" font-size="10" fill="#475569">借鉴 Frontier3DBench：修改前回归测试 + 新功能断言</text>
+            <rect x="264" y="268" width="251" height="40" rx="7" fill="#047857"/>
+            <text x="389" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">权重: 约束/编辑题 60% · 开放题 25%</text>
+            <text x="389" y="300" text-anchor="middle" font-size="10" fill="#d1fae5">确定性 · 可并行 · 抗 Reward Hacking</text>
+
+            <!-- Layer 2 Relative Visual Judge -->
+            <rect x="553" y="30" width="275" height="290" rx="12" fill="#eef2ff" stroke="#a5b4fc" stroke-width="1.5"/>
+            <text x="567" y="56" font-size="13" font-weight="800" fill="#3730a3">L2 · 组内相对视觉评判 (消除天花板)</text>
+            <text x="567" y="76" font-size="11" fill="#4338ca">把“绝对0–4打分”升级为“组内排序 + 原子Checklist”</text>
+            <rect x="565" y="90" width="251" height="56" rx="7" fill="#fff" stroke="#c7d2fe"/>
+            <text x="575" y="109" font-size="11" font-weight="700" fill="#0f172a">A. Group-Relative Pairwise / Listwise VLM</text>
+            <text x="575" y="125" font-size="10" fill="#475569">GRPO 本身同题采样 G=8 候选！同屏拼接多视角</text>
+            <text x="575" y="138" font-size="10" fill="#475569">截图让 VLM 做锦标赛两两胜负 → Bradley-Terry 分</text>
+            <rect x="565" y="154" width="251" height="52" rx="7" fill="#fff" stroke="#c7d2fe"/>
+            <text x="575" y="173" font-size="11" font-weight="700" fill="#0f172a">B. 原子二值 Visual Checklist (取代0-4分)</text>
+            <text x="575" y="189" font-size="10" fill="#475569">拆成 12–20 条 Yes/No 细粒度视觉检查点(穿模/</text>
+            <text x="575" y="201" font-size="10" fill="#475569">悬空/过曝/遮挡/构图/光照变化) → 连续得分</text>
+            <rect x="565" y="214" width="251" height="46" rx="7" fill="#fff" stroke="#c7d2fe"/>
+            <text x="575" y="233" font-size="11" font-weight="700" fill="#0f172a">C. 确定性脚本截图 + 轻量 VLM 批评</text>
+            <text x="575" y="248" font-size="10" fill="#475569">用固定剧本截 6 张关键帧(初始/3视角/交互前后/手机)</text>
+            <rect x="565" y="268" width="251" height="40" rx="7" fill="#4338ca"/>
+            <text x="690" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">延迟 650s → 15s · 组内方差永不为 0</text>
+            <text x="690" y="300" text-anchor="middle" font-size="10" fill="#e0e7ff">天然契合 GRPO 的组内相对优势 A_i</text>
+
+            <!-- Layer 3 Process & Anti-Hacking -->
+            <rect x="854" y="30" width="230" height="290" rx="12" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5"/>
+            <text x="868" y="56" font-size="13" font-weight="800" fill="#b45309">L3 · 过程塑形 &amp; 防作弊</text>
+            <text x="868" y="76" font-size="11" fill="#92400e">惩罚退化行为 · 激励自检</text>
+            <rect x="866" y="90" width="206" height="50" rx="7" fill="#fff" stroke="#fde68a"/>
+            <text x="876" y="109" font-size="11" font-weight="700" fill="#0f172a">1. 早检自纠奖励 (AA-3D r=0.82)</text>
+            <text x="876" y="125" font-size="10" fill="#475569">鼓励 Agent 前20轮内首次渲染自检</text>
+            <rect x="866" y="148" width="206" height="52" rx="7" fill="#fff" stroke="#fde68a"/>
+            <text x="876" y="167" font-size="11" font-weight="700" fill="#0f172a">2. 图像信息熵 / 非退化特征</text>
+            <text x="876" y="183" font-size="10" fill="#475569">Sobel边缘/Laplacian锐度/空白块比例</text>
+            <text x="876" y="195" font-size="10" fill="#475569">过低时施压惩罚(防极简火柴盒作弊)</text>
+            <rect x="866" y="208" width="206" height="52" rx="7" fill="#fff" stroke="#fde68a"/>
+            <text x="876" y="227" font-size="11" font-weight="700" fill="#0f172a">3. Anti-Hacking 隐藏变体抽测</text>
+            <text x="876" y="243" font-size="10" fill="#475569">随机参数扰动 + 多随机种子重跑</text>
+            <text x="876" y="255" font-size="10" fill="#475569">防硬编码 window.getState 返回常数</text>
+            <rect x="866" y="268" width="206" height="40" rx="7" fill="#b45309"/>
+            <text x="969" y="286" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">权重上限 ≤ 10–15%</text>
+            <text x="969" y="300" text-anchor="middle" font-size="10" fill="#fef3c7">避免压倒主任务目标</text>
+
+            <!-- Arrows -->
+            <line x1="226" y1="175" x2="249" y2="175" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="527" y1="175" x2="550" y2="175" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+            <line x1="828" y1="175" x2="851" y2="175" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+          </svg>
+        </div>
+
+        <div class="callout callout-indigo">
+          <strong class="title">🔥 面试杀手锏：为什么“Group-Relative Pairwise / Listwise VLM Judge”是 Web3D GRPO 的绝配？</strong>
+          <p style="margin:0;">
+            传统做法是对 G=8 条 rollout 分别独立跑 8 次 0–4 分绝对打分——结果 6 条都拿 95/100，方差几乎为 0，且两次评测自己打自己都能差 5.19 分。而 <strong>GRPO 天生就需要同一道题采样 G 条轨迹（如 G=8）</strong>！我们可以直接在<strong>组内</strong>做视觉横向对比：
+          </p>
+          <ul style="margin:6px 0 0;">
+            <li><strong>Step 1（极速确定性截图）</strong>：用每题预绑定的 Playwright 剧本（不是让 VLM 自己瞎逛 10 分钟！）在 5–10 秒内对 8 个候选页面采集对齐的多视角/交互前后拼图（6 宫格）。</li>
+            <li><strong>Step 2（瑞士轮 Pairwise / Listwise 盲排）</strong>：把同一题的候选视觉拼图两两并排（仅需 <i>O</i>(<i>G</i> log <i>G</i>) 次，8 个候选只需 12–16 次轻量前向，双向位置交换消除 Position Bias），让 VLM 在<strong>具体差异维</strong>（几何丰富度、材质光照、遮挡穿透、交互变化幅度、构图美感）上选胜者，用 Bradley-Terry 或 Copeland 分算出连续排名奖 <i>r</i><sub>rel</sub> ∈ [0, 1]！</li>
+            <li><strong>三大收益</strong>：① <strong>彻底根治天花板效应</strong>（即使 8 个都及格，依然能清晰分出第 1 名和第 8 名，组内方差恒非零）；② <strong>评测延迟从 650s 暴降至 ~15s</strong>（快 40 倍，真正支持在线 GRPO）；③ <strong>大幅降低标尺漂移</strong>（VLM 做相对比较的一致性远高于绝对 0–4 打分，人类也是如此！）。</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 2.3 Interactive Reward Formula Simulator -->
+      <div class="card" id="p2-sim">
+        <h3>🎛️ 2.3 交互式 GRPO Reward 配方模拟器（现场推演不同题型与边界案例）</h3>
+        <p class="muted">切换任务场景或拖动子指标滑块，直观验证新 Reward 体系如何在各种作弊/半成品/高分细分场景下保持高区分度。</p>
+        <div class="tab-bar" id="simPresets">
+          <button class="tab-btn active" data-preset="good">✅ 优质真3D完整解</button>
+          <button class="tab-btn" data-preset="mediocre">🟡 及格但粗糙（旧分常给90+）</button>
+          <button class="tab-btn" data-preset="hack">🚨 假壳作弊（硬编码API/无视差）</button>
+          <button class="tab-btn" data-preset="edit-break">💥 编辑题改对了但破坏旧功能</button>
+          <button class="tab-btn" data-preset="crash">❌ 运行崩溃/黑屏</button>
+        </div>
+        <div class="sim-grid">
+          <div>
+            <div style="display:flex;gap:12px;margin-bottom:10px;align-items:center;">
+              <label style="font-size:13px;font-weight:700;">任务类型：</label>
+              <select id="simTaskType" style="padding:5px 10px;border-radius:7px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);font-size:13px;">
+                <option value="constrained">Constrained 创建题 (RLVR 55% / 视觉35% / 过程10%)</option>
+                <option value="editing">Modification 仓库编辑题 (T+P RLVR 65% / 视觉25% / 过程10%)</option>
+                <option value="open">Open-Creative 开放创意题 (RLVR 20% / 相对视觉65% / 过程15%)</option>
+              </select>
+            </div>
+            <div class="slider-row">
+              <span><strong>L0</strong> 硬门控通过 (0/1)</span>
+              <input type="range" id="sGate" min="0" max="1" step="1" value="1">
+              <strong id="vGate">PASS</strong>
+            </div>
+            <div class="slider-row">
+              <span><strong>L1-A</strong> 数学/API 断言通过率</span>
+              <input type="range" id="sApi" min="0" max="1" step="0.05" value="0.95">
+              <span id="vApi">0.95</span>
+            </div>
+            <div class="slider-row">
+              <span><strong>L1-B</strong> 3D 视差/场景图探针</span>
+              <input type="range" id="sScene" min="0" max="1" step="0.05" value="0.90">
+              <span id="vScene">0.90</span>
+            </div>
+            <div class="slider-row">
+              <span><strong>L1-C</strong> 原功能保留率 P (编辑)</span>
+              <input type="range" id="sPres" min="0" max="1" step="0.05" value="0.95">
+              <span id="vPres">0.95</span>
+            </div>
+            <div class="slider-row">
+              <span><strong>L2-A</strong> 组内 Pairwise 胜率</span>
+              <input type="range" id="sPair" min="0" max="1" step="0.05" value="0.85">
+              <span id="vPair">0.85</span>
+            </div>
+            <div class="slider-row">
+              <span><strong>L2-B</strong> 原子视觉 Checklist</span>
+              <input type="range" id="sCheck" min="0" max="1" step="0.05" value="0.90">
+              <span id="vCheck">0.90</span>
+            </div>
+            <div class="slider-row">
+              <span><strong>L3</strong> 过程/早检/防退化惩罚</span>
+              <input type="range" id="sProc" min="-0.5" max="1" step="0.05" value="0.80">
+              <span id="vProc">0.80</span>
+            </div>
+          </div>
+          <div class="sim-output">
+            <div class="muted">综合 GRPO Reward (归一化至 [-0.5, 1.0])</div>
+            <div class="sim-score" id="simTotal">0.91</div>
+            <div id="simDiag" style="font-size:13px;margin:10px 0;color:var(--text-2);"></div>
+            <div style="border-top:1px solid var(--border);padding-top:10px;font-size:12.5px;">
+              <div><strong>对比旧 0–4 分 Rubric 预估：</strong><span id="simOld"></span></div>
+              <div style="margin-top:4px;"><strong>GRPO 梯度效果：</strong><span id="simGrad"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2.4 Unified Mid-train / SFT / GRPO Data Flywheel -->
+      <div class="card" id="p2-data">
+        <h3>🔄 2.4 同一批数据如何优雅复用在 Mid-train / SFT / GRPO 三个阶段？</h3>
+        <p>面试官一定会追问：“既然你提到 Mid-train / SFT / GRPO 可以用同一批题，<strong>怎么避免过拟合、分布坍缩和验证集泄漏？</strong>”以下是标准高分架构：</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>训练阶段</th>
+                <th>数据来源与构造方式（同源异构）</th>
+                <th>核心学习目标</th>
+                <th>防泄漏与防过拟合设计</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>阶段 1：Mid-train<br>(继续预训练 / 退火)</strong></td>
+                <td>
+                  • <strong>源码与知识注入</strong>：Repofind 2.7 万 Three.js 优质仓库代码 + Fubin 3D 引擎文档（Three.js / Blender / GLSL / WebGL 手册）<br>
+                  • <strong>正向+逆向配对语料</strong>：将高分 Rollout 的 <code>代码 ↔ 渲染截图描述 ↔ 几何结构 JSON</code> 打包为长上下文代码文档<br>
+                  • <strong>纠错轨迹全量</strong>：包含编译/报错→定位→修复的完整终端与代码演化轨迹（甚至失败后最终修复的轨迹！）
+                </td>
+                <td>注入 3D 坐标系直觉、Three.js/Shader/物理引擎 API 分布、长上下文代码修改能力、以及空间-代码映射先验</td>
+                <td>按 <code>repo_id</code>（而非 testcase_id）严格切分 Eval Holdout，保证评估集仓库从未进入 Mid-train 语料</td>
+              </tr>
+              <tr>
+                <td><strong>阶段 2：SFT<br>(冷启动 &amp; 轨迹蒸馏)</strong></td>
+                <td>
+                  • <strong>Rejection Sampling（Best-of-N 精选）</strong>：在同一批合成题上用强教师模型（如 GPT-6.1-sol / Astra / Fable 5.2）多采样，仅保留 <strong>L0+L1 全过 且 L2 组内 Top-1</strong> 的高质量完整多轮 Agent 轨迹<br>
+                  • <strong>关键动作强化</strong>：重点保留包含<strong>“先搭骨架 → 早渲染截图自检 → 发现穿模/黑屏/视角问题 → 针对性修代码”</strong>（AA-3D r=0.82 行为模式）的轨迹<br>
+                  • <strong>格式与工具纪律</strong>：规范 import map、无外网资源、暴露检查 API、保护原功能 diff 最小化
+                </td>
+                <td>拉升初始 Pass@1 到可探索区间（避免 GRPO 初期全组 0 分），教会模型“视觉自检-迭代修复”的工作流范式</td>
+                <td>
+                  • <strong>SFT 题池与 GRPO 题池可重叠但分层</strong>：SFT 只吃<strong>中等偏易或精选 20–30% 种子轨迹</strong>做冷启动（或按 1 epoch 低 LR 轻度微调），防止记忆具体答案导致 GRPO 探索熵归零！
+                </td>
+              </tr>
+              <tr>
+                <td><strong>阶段 3：GRPO<br>(在线强化学习)</strong></td>
+                <td>
+                  • <strong>动态难度筛选（Online Curriculum / Pass@K Filter）</strong>：在同源 5,455+10K 题池中，预先跑 <i>K</i> = 8 次试探，<strong>直接剔除全过（Pass@8 = 8/8，无梯度）和全挂（0/8，太难学不动）的题目</strong>，专挑 Pass Rate ∈ <code>[1/8, 6/8]</code> 的黄金难度带（例如 <code>3d-web-modification</code> 天然落在 40.9%！）<br>
+                  • <strong>三层混合 Reward 实时打分</strong>：L0 门控 + L1 程序化 RLVR + L2 组内 Pairwise 视觉 Critic + L3 防作弊<br>
+                  • <strong>迭代自举（Iterative SFT ↔ GRPO）</strong>：GRPO 训出的新模型在原本 0/8 的难题上开始产出成功轨迹 → 经强验证回收进下一轮 SFT，形成飞轮！
+                </td>
+                <td>突破 SFT 教师上限：自主学会更优的 3D 几何构造、更稳健的边界防穿透、更强的多轮 Debug 纠偏与美学打磨</td>
+                <td>
+                  • <strong>防测试污染</strong>：评测集 30 精标 + 留出 200 独立 repo 合成题永久冻结<br>
+                  • <strong>Reward 周期性抽检防 Hack</strong>：每 N 个 RL step 用慢速强 VLM（完整 Playwright MCP 交互）抽查 5% 样本，检测快慢 Reward 相关性是否掉队
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2.5 GRPO Engineering Details -->
+      <div class="card" id="p2-grpo">
+        <h3>🛠️ 2.5 后训练面试高频追问：GRPO 训练 Web3D Agent 的 5 个关键工程细节</h3>
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>1. 多轮长轨迹的 Credit Assignment 与 Masking</h4>
+            <p>Web3D Rollout 是多轮工具调用（环境返回终端日志、DOM、截图）。计算 GRPO Loss 时必须对<strong>环境观测 Token（tool outputs / 截图 tokens）全部 Mask 掉</strong>，仅对模型生成的 Thought + Tool Call / Code Token 计算策略梯度；同时用 <strong>Dr.GRPO / DAPO 的 Token-level Loss 归一化</strong>，避免传统 GRPO 偏爱“短回答失败、长回答成功”的长度偏置（Length Bias）。</p>
+          </div>
+          <div class="mini-card">
+            <h4>2. 解决全组同分：Dynamic Sampling (DAPO) + 渐进稠密奖</h4>
+            <p>借鉴 DAPO 的 <strong>Dynamic Sampling</strong>：若某道题的 G=8 组内 Reward 标准差 σ<sub>G</sub> &lt; δ（全对或全错），动态丢弃该组并从队列补采，确保每个 Batch 有效梯度密度 100%。同时用 L1 断言通过率 <i>k</i>/<i>M</i> 和 L2 组内 Pairwise 排序将稀疏 0/1 变为平滑稠密奖，从源头减少死组。</p>
+          </div>
+          <div class="mini-card">
+            <h4>3. 异步解耦 Rollout &amp; Judge 流水线</h4>
+            <p>Web3D 沙箱执行（~5–15 分钟）和 GPU 训练速度差异极大。采用 <strong>Async / Off-policy GRPO（如 StreamRL / AReaL 范式）</strong>：CPU/ACS 沙箱集群异步跑 Rollout + L0/L1 程序化验证 + 批处理截图，GPU 集群解耦跑策略更新，并用 Clip-Higher（如 ε<sub>high</sub> = 0.28）与轻微 off-policy 重要性采样截断防止策略滞后崩溃。</p>
+          </div>
+          <div class="mini-card">
+            <h4>4. 严防四类 Web3D 专属 Reward Hacking</h4>
+            <p>① <strong>API 假返回</strong>（<code>window.getState()</code> 写死预期数值但画面没动）→ <em>对策：L1-B 场景图只读探针 + 交互前后像素 SSIM 差值校验 + 动态随机参数扰动测试</em>；<br>② <strong>2D Canvas/图片冒充 3D</strong> → <em>对策：检测 WebGL DrawCall 与多视角相机旋转视差</em>；<br>③ <strong>视觉刷好评</strong>（堆满炫光粒子遮盖穿模）→ <em>对策：Checklist 独立扣分穿模/遮挡 + 强制线框/多视角抽查</em>；<br>④ <strong>改坏旧功能</strong> → <em>对策：编辑题独立强制门控 <i>P</i>（Preservation）</em>。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART 3: VISION UNDERSTANDING ROUND 1 - IMAGE AS CODE      -->
+    <!-- ========================================================= -->
+    <section class="section" id="part3">
+      <div class="section-header">
+        <span class="section-pill pill-cyan">模块三 · Part 3</span>
+        <h2>视觉理解组一面破局：深度拆解《image as code 初步评估》</h2>
+      </div>
+
+      <!-- 3.1 Core Idea -->
+      <div class="card" id="p3-idea">
+        <h3>💡 3.1 一句话讲透这篇文章的核心 Idea（源自 GAIR Lab · 郭琦鹏 / 李学峰）</h3>
+        <div class="callout callout-cyan">
+          <strong class="title">文档原初发问（最核心的科学动机）</strong>
+          “既然 <strong>Fable 5.2</strong> 可以不使用已有素材和贴图，直接写程序通过数值模拟视觉和音频数据，是否意味着模型也可以通过类似的方式读图或读音频？”
+        </div>
+        <p>
+          用视觉理解组面试官最爱听的学术语言来精准拆解这个 Idea，它本质上是在探索 <strong>Visual-Code Duality（视觉-代码对偶性）</strong> 与 <strong>Tokenizer-Free / ViT-Free 的符号化视觉表示（Symbolic Visual Representation）</strong>：
+        </p>
+
+        <div class="diagram-box">
+          <svg viewBox="0 0 1060 270" width="1060" height="270" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,PingFang SC,sans-serif">
+            <!-- Traditional VLM -->
+            <rect x="16" y="18" width="1028" height="66" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+            <text x="32" y="42" font-size="12.5" font-weight="800" fill="#475569">传统 VLM 范式（连续视觉潜空间）</text>
+            <rect x="275" y="30" width="110" height="40" rx="7" fill="#fff" stroke="#94a3b8"/>
+            <text x="330" y="54" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">原始像素图</text>
+            <line x1="385" y1="50" x2="430" y2="50" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="433" y="30" width="175" height="40" rx="7" fill="#fff" stroke="#94a3b8"/>
+            <text x="520" y="54" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">ViT Encoder + Projector</text>
+            <line x1="608" y1="50" x2="653" y2="50" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="656" y="30" width="140" height="40" rx="7" fill="#fff" stroke="#94a3b8"/>
+            <text x="726" y="54" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">连续 Visual Tokens</text>
+            <line x1="796" y1="50" x2="841" y2="50" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <rect x="844" y="30" width="180" height="40" rx="7" fill="#e2e8f0" stroke="#64748b"/>
+            <text x="934" y="54" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">LLM (依赖多模态对齐训练)</text>
+
+            <!-- Forward: Code as Image -->
+            <rect x="16" y="98" width="1028" height="72" rx="10" fill="#eef2ff" stroke="#c7d2fe"/>
+            <text x="32" y="123" font-size="12.5" font-weight="800" fill="#4338ca">正向已知：Code → Visual</text>
+            <text x="32" y="143" font-size="11" fill="#4338ca">(Fable 5.2 / Web3DBench)</text>
+            <rect x="275" y="113" width="175" height="42" rx="7" fill="#fff" stroke="#818cf8"/>
+            <text x="362" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e1b4b">纯文本/代码 LLM</text>
+            <line x1="450" y1="134" x2="505" y2="134" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-p)"/>
+            <rect x="508" y="113" width="245" height="42" rx="7" fill="#fff" stroke="#818cf8"/>
+            <text x="630" y="138" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e1b4b">程序化数值/几何代码 (Three.js/Shader)</text>
+            <line x1="753" y1="134" x2="810" y2="134" stroke="#4338ca" stroke-width="2" marker-end="url(#arr-p)"/>
+            <rect x="813" y="113" width="211" height="42" rx="7" fill="#4338ca"/>
+            <text x="918" y="138" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">逼真视觉图像 / 3D 场景 / 音频</text>
+
+            <!-- Inverse: Image as Code -->
+            <rect x="16" y="184" width="1028" height="76" rx="10" fill="#ecfeff" stroke="#67e8f9" stroke-width="1.8"/>
+            <text x="32" y="210" font-size="12.5" font-weight="800" fill="#0e7490">逆向探索：Image → Code</text>
+            <text x="32" y="230" font-size="11" fill="#0e7490">(本飞书文档核心 Idea！)</text>
+            <rect x="275" y="198" width="110" height="46" rx="7" fill="#fff" stroke="#06b6d4"/>
+            <text x="330" y="225" text-anchor="middle" font-size="11.5" font-weight="700" fill="#164e63">原始图像</text>
+            <line x1="385" y1="221" x2="430" y2="221" stroke="#0891b2" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="433" y="196" width="272" height="50" rx="7" fill="#fff" stroke="#06b6d4" stroke-width="1.5"/>
+            <text x="569" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#164e63">符号/参数化“图像编译器” (10K–50K char)</text>
+            <text x="569" y="234" text-anchor="middle" font-size="10.5" fill="#475569">RECT 矩形片 · JPEG 2000 小波 · SAM+SVG · OCR</text>
+            <line x1="705" y1="221" x2="750" y2="221" stroke="#0891b2" stroke-width="2" marker-end="url(#arr)"/>
+            <rect x="753" y="196" width="271" height="50" rx="7" fill="#0e7490"/>
+            <text x="888" y="216" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">纯文本 LLM 直接“脑内解码/信号推理”</text>
+            <text x="888" y="234" text-anchor="middle" font-size="10.5" fill="#cffafe">无需 ViT、无需写程序、零样本跨模态理解</text>
+          </svg>
+        </div>
+
+        <div class="grid-3">
+          <div class="mini-card">
+            <h4>🧠 深层科学假设</h4>
+            <p>前沿强推理/代码模型（如 Fable 5.2、GPT-6.1-sol）在海量代码、SVG、数学与物理模拟预训练后，内部已经隐式学出了<strong>“从坐标/颜色/频率参数脑内重构空间几何的隐式渲染器（Mental Renderer）”</strong>。因此不靠 ViT 像素特征，光看结构化文本代码也能“看见”图像！</p>
+          </div>
+          <div class="mini-card">
+            <h4>🎯 为什么视觉理解组关心它？</h4>
+            <p>传统 ViT 把图像压成黑盒连续向量，在<strong>精确坐标读取、细粒度几何、密集图表、文字定位、空间计数</strong>上常发生“视觉盲视（MMVP 经典失效）”；而 Image-as-Code 提供了<strong>显式几何结构、可编辑、可与文本推理无缝对齐</strong>的新视角（甚至可作为 Hybrid Visual Input 或 Visual-CoT 的中间表示！）。</p>
+          </div>
+          <div class="mini-card">
+            <h4>📐 关键科学问题（评估重点）</h4>
+            <p>① <strong>哪种符号编码信息密度与 LLM 先验最匹配？</strong>（矩形片 vs 频域小波 vs 语义矢量 SVG vs OCR）<br>② <strong>能力瓶颈在编码信息丢失，还是在 LLM 脑内解码能力？</strong><br>③ <strong>长文本 Token 预算 vs 信噪比（SNR）的平衡点在哪？</strong></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 Encodings + Interactive RECT Demo -->
+      <div class="card" id="p3-encodings">
+        <h3>🧩 3.2 文档测试的四种 Image-as-Code 符号表示法（+ RECT 实景交互体验）</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>编码方式</th>
+                <th>核心原理与输出形态</th>
+                <th>优点</th>
+                <th>局限 / 实测暴露问题</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>① 矩阵切分色块原语</strong><br><span class="tag tag-blue">10K char</span></td>
+                <td>将画布无重叠、无空隙切分为独立矩形 <code>RECT x y w h MODEL params</code>，支持 3 种着色模型：<br>• <code>SOLID r g b</code>（纯色）<br>• <code>BILINEAR</code>（四角 12 个 RGB 双线性插值）<br>• <code>CUT nx ny t r0..b1</code>（半平面直线分割）</td>
+                <td>每个 <code>RECT</code> 完全自包含（无绘制顺序依赖），坐标+颜色直白对应空间位置；<strong>Fable 5.2</strong> 靠它直接认出狸花猫与咖啡拉花！</td>
+                <td>自然图像细节损失较大（色块化），拉花纹理等高频细节难以分辨；极度吃模型的空间坐标脑补能力（Opus 5.5/Kimi 均看错成面包/趴着的人）。</td>
+              </tr>
+              <tr>
+                <td><strong>② JPEG 2000 频域小波</strong><br><span class="tag tag-amber">10K–50K char</span></td>
+                <td>对图像做 <strong>2D 离散小波变换（2D-DWT）</strong>，序列化低频近似子带 + 高频水平/垂直/对角细节子带系数</td>
+                <td>数学上无损/高压缩比保留信号能量；在纯 OCR 局部裁剪图（如数字 <code>2022</code>）上 <strong>3 个模型 100% 手算/直读成功</strong>！</td>
+                <td><strong>在通用自然识图上竟然负优化！</strong>（实验 2 中 <code>SVG + JPEG 2000</code> 在两款模型上都显著输给纯 SVG！）原因：海量纯数字小波系数对 LLM 注意力构成高熵噪声，破坏了高层语义轮廓的提取。</td>
+              </tr>
+              <tr>
+                <td><strong>③ SAM + SVG 语义矢量</strong><br><span class="tag tag-green">实测最强主力</span></td>
+                <td>先用 <strong>SAM（Segment Anything）</strong> 做语义/实例分割提取对象边界，再将区域多边形与填充色编码为标准 <strong>SVG 路径代码</strong></td>
+                <td><strong>天然对齐 LLM 预训练分布</strong>（海量网页/SVG 先验）！边界即语义对象，信噪比最高：GPT-6.1-sol 纯 SVG 识图达 <strong>46%</strong>（裸题 0%）。</td>
+                <td>丢失内部高频纹理、光影渐变与小物体细节；复杂场景下 SVG 字符数易膨胀至 30K–50K。</td>
+              </tr>
+              <tr>
+                <td><strong>④ OCR + 复合编码 / 增强颜色描述</strong><br><span class="tag tag-violet">探索中</span></td>
+                <td>• <code>OCR + SVG + JPEG 2000</code> 面向 STEM/图表题<br>• <code>SVG + 增强颜色描述</code>（模仿 Fable 5.2 写游戏的颜色/材质描述逻辑，附带 20K–62K 辅助字符）</td>
+                <td>在 <strong>MMMU（学科图表/工程题）</strong>上，<code>OCR + SVG + JPEG 2000</code> 达到 <strong>62%</strong>，比纯 OCR(57%) 净涨 +5%，证明视觉几何结构提供了纯文字之外的关键增量。</td>
+                <td>目前 <code>SVG + 增强颜色描述</code>（aux 额外增加 20K–62K 字符）相比纯 SVG <strong>提升不大</strong>——再次印证“堆更多低语义密度文本反而稀释注意力”。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Mini Demo of RECT / BILINEAR / CUT -->
+        <h4>🔬 交互体验：亲眼看看文档里的 <code>RECT / BILINEAR / CUT</code> 编码长什么样！</h4>
+        <div class="rect-demo">
+          <div class="rect-canvas-wrap">
+            <canvas id="rectCanvas" width="220" height="220"></canvas>
+            <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">
+              <button class="tab-btn active" style="padding:4px 9px;font-size:12px;" data-scene="cat">模拟色块猫</button>
+              <button class="tab-btn" style="padding:4px 9px;font-size:12px;" data-scene="coffee">模拟咖啡杯</button>
+              <button class="tab-btn" style="padding:4px 9px;font-size:12px;" data-scene="chart">模拟柱状图</button>
+            </div>
+            <div class="muted" style="margin-top:6px;">右侧代码实时渲染到左侧 Canvas</div>
+          </div>
+          <div>
+            <pre id="rectCodePreview" style="margin-top:0;max-height:245px;overflow:auto;"></pre>
+            <p class="muted" style="margin:6px 0 0;">
+              <strong>面试直觉传达</strong>：当面试官问“你真理解这个编码吗？”你可以随口说出它的数学定义：画布做精确分区（无重叠无顺序），每个 <code>RECT x y w h</code> 内部归一化坐标 <i>u</i> = <i>i</i> / max(<i>w</i> − 1, 1), <i>v</i> = <i>j</i> / max(<i>h</i> − 1, 1)，<code>BILINEAR</code> 用 (1 − <i>u</i>)(1 − <i>v</i>), <i>u</i>(1 − <i>v</i>), (1 − <i>u</i>)<i>v</i>, <i>uv</i> 对四角 12 个 RGB 插值，<code>CUT</code> 用半平面 <i>n</i><sub>x</sub><i>u</i> + <i>n</i><sub>y</sub><i>v</i> ≤ <i>t</i> / 1000 切出斜边！LLM <strong>不许写程序</strong>，全凭注意力在脑子里把这些数字拼成一张图！
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 Experimental Results Analysis -->
+      <div class="card" id="p3-exp">
+        <h3>📊 3.3 文档三组核心实验数据全解 &amp; 4 个高含金量洞见</h3>
+
+        <div class="tab-bar" data-tabs="iac">
+          <button class="tab-btn active" data-target="iac-case">定性 Case Study（4 图 × 3 模型）</button>
+          <button class="tab-btn" data-target="iac-mmmu">实验一：MMMU 100 题（学科推理）</button>
+          <button class="tab-btn" data-target="iac-simple">实验二：300 简单识图题（自然图像）</button>
+        </div>
+
+        <!-- Case Study -->
+        <div class="tab-panel active" id="iac-case">
+          <p class="muted">要求：10K–50K 字符编码输入，“<strong>不要写程序，从模拟信号的角度直接分析</strong>”。</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>测试样本 &amp; 编码格式</th>
+                  <th>Fable 5.2</th>
+                  <th>Claude Opus 5.5</th>
+                  <th>Kimi 3.1 Pro</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Image 1 狸花猫</strong><br>矩阵切分 10K char</td>
+                  <td><span class="tag tag-green">✅ 正确</span> 推断是小动物（最像猫）蹲坐浅米色台面、浅灰蓝墙背景</td>
+                  <td><span class="tag tag-red">❌ 偏离</span> 认出浅灰墙/米色地面与深棕主体，但猜成宠物或深棕长发的人</td>
+                  <td><span class="tag tag-red">❌ 错误</span> 猜成长发人趴在浅色桌旁小睡</td>
+                </tr>
+                <tr>
+                  <td><strong>Image 2 咖啡拉花</strong><br>矩阵切分 10K char</td>
+                  <td><span class="tag tag-green">✅ 正确</span> 认出带奶泡的咖啡（卡布奇诺/拿铁）及暖木桌（仅拉花细形不清）</td>
+                  <td><span class="tag tag-red">❌ 错误</span> 猜成切开的红豆面包/豆沙卷截面</td>
+                  <td><span class="tag tag-red">❌ 错误</span> 猜成黑锅盘里的面包/吐司/煎饼</td>
+                </tr>
+                <tr>
+                  <td><strong>Image 3 柱状图</strong><br>JPEG 2000 50K char</td>
+                  <td><span class="tag tag-green">✅ 正确</span> 认出白底红色上升柱状图 + 深蓝上扬线 + 标题数值，像金融/业绩图</td>
+                  <td><span class="tag tag-green">✅ 形态对</span> 白底深红窄竖条从左下往右上递增（像直角三角形/楼梯）</td>
+                  <td><span class="tag tag-red">❌ 有歧义</span> 看出红黑斜条/梯形，但方位反向（说成从右上向左下）</td>
+                </tr>
+                <tr>
+                  <td><strong>Image 4 纯 OCR "2022"</strong><br>JPEG 2000 10K char</td>
+                  <td><span class="tag tag-green">✅ 正确</span> “没运行程序，手工排系数”直接读出 <code>2022</code></td>
+                  <td><span class="tag tag-green">✅ 正确</span> 直接认出 <code>2022</code></td>
+                  <td><span class="tag tag-green">✅ 正确</span> 直接认出 <code>2022</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="callout callout-emerald" style="margin-bottom:0;">
+            <strong class="title">💡 现象洞察</strong>
+            Fable 5.2 在 4/4 个案例完胜 Opus 5.5 与 Kimi 3.1 Pro！尤其注意：它既是<strong>正向“无素材程序化生成视听世界”最强</strong>的模型，也是<strong>逆向“纯代码脑内读图”最强</strong>的模型——有力佐证了<strong>正向生成能力与逆向空间理解在表征空间高度共享</strong>！
+          </div>
+        </div>
+
+        <!-- Exp 1 MMMU -->
+        <div class="tab-panel" id="iac-mmmu">
+          <p class="muted">样例：机械工程角焊缝受力计算题（两块 50 ksi 钢板、两条 3 in. 平行角焊缝、E60 焊条、安全系数 3 → 结合示意图求最大允许拉力）。模型：<code>DeepSeek v4.1 Flash 1017</code>。</p>
+          <div class="bar-row"><span>原图 (Upper Bound)</span><div class="bar-track"><div class="bar-fill" style="width:83%;background:#047857;"></div></div><strong>83% (83/100)</strong></div>
+          <div class="bar-row"><span><strong>OCR + SVG + JPEG 2000</strong></span><div class="bar-track"><div class="bar-fill" style="width:62%;background:#4338ca;"></div></div><strong>62% (62/100)</strong></div>
+          <div class="bar-row"><span>OCR 纯文本</span><div class="bar-track"><div class="bar-fill" style="width:57%;background:#0891b2;"></div></div><span>57% (57/100)</span></div>
+          <div class="bar-row"><span>仅题目 (Lower Bound)</span><div class="bar-track"><div class="bar-fill" style="width:41%;background:#94a3b8;"></div></div><span>41% (41/100)</span></div>
+          <div class="callout callout-indigo" style="margin-top:12px;margin-bottom:0;">
+            <strong class="title">关键解读：为什么在 MMMU 上能追回 50% 的视觉鸿沟？</strong>
+            从仅题目 (41%) 到原图 (83%) 的视觉信息净增益为 +42%。OCR 拿回了 +16%（图表里的数字与标注），而 <code>SVG + JPEG 2000</code> 提供的<strong>空间拓扑与几何连接关系</strong>（例如两条焊缝是平行还是垂直、力的方向如何作用在钢板上）又额外贡献了 <strong>+5%</strong>，合计追回一半视觉增益！这证明在<strong>结构化/工程/图表类理解任务</strong>中，符号代码化非常有效。
+          </div>
+        </div>
+
+        <!-- Exp 2 Simple 300 -->
+        <div class="tab-panel" id="iac-simple">
+          <p class="muted">样例：<code>What food is shown in the photo?</code>（一张桌上的青酱番茄奶酪披萨实拍照）。测试纯视觉感知而非文字推理。</p>
+          <div class="grid-2">
+            <div>
+              <h4>DeepSeek v4.1 Flash 1017（300 题）</h4>
+              <div class="bar-row"><span>原图</span><div class="bar-track"><div class="bar-fill" style="width:88%;background:#047857;"></div></div><strong>88.0% (264/300)</strong></div>
+              <div class="bar-row"><span><strong>纯 SVG</strong></span><div class="bar-track"><div class="bar-fill" style="width:18.67%;background:#4338ca;"></div></div><strong>18.7% (56/300)</strong></div>
+              <div class="bar-row"><span>SVG + JPEG 2000</span><div class="bar-track"><div class="bar-fill" style="width:14.33%;background:#f59e0b;"></div></div><span>14.3% (43/300)</span></div>
+              <div class="bar-row"><span>仅题目</span><div class="bar-track"><div class="bar-fill" style="width:8.33%;background:#94a3b8;"></div></div><span>8.3% (25/300)</span></div>
+              <p class="muted" style="margin-top:8px;">100 题子集对照：纯 SVG 单次对话 = <strong>20%</strong>，Codex + DeepSeek = <strong>20%</strong>（完全持平！）。</p>
+            </div>
+            <div>
+              <h4>Codex + GPT-6.1-sol（300 题）</h4>
+              <div class="bar-row"><span><strong>纯 SVG</strong></span><div class="bar-track"><div class="bar-fill" style="width:46%;background:#4338ca;"></div></div><strong>46.0% (138/300)</strong></div>
+              <div class="bar-row"><span>SVG + JPEG 2000</span><div class="bar-track"><div class="bar-fill" style="width:32%;background:#f59e0b;"></div></div><span>32.0% (96/300)</span></div>
+              <div class="bar-row"><span>仅题目 (100题)</span><div class="bar-track"><div class="bar-fill" style="width:1%;background:#e11d48;"></div></div><span>0.0% (全部弃答)</span></div>
+              <div class="callout callout-amber" style="margin-top:10px;margin-bottom:0;font-size:13px;">
+                <strong class="title">🤯 四个极其反直觉的深度结论（面试讲出直接加分！）</strong>
+                <ol style="margin-bottom:0;padding-left:18px;">
+                  <li><strong>“多信息 ≠ 更高分”——信噪比陷阱</strong>：在两个模型上，给纯 SVG 拼上 JPEG 2000 反而大跌（DeepSeek 18.7%→14.3%；GPT-6.1-sol <strong>46%→32% 暴跌 14 个点</strong>！）。同样，<code>SVG + 增强颜色描述</code> 增加 20K–62K 字符也收益甚微。说明<strong>LLM 读图瓶颈不是字节数，而是语义压缩率与上下文注意力干扰</strong>。</li>
+                  <li><strong>基座空间推理差距被剧烈放大</strong>：同样给纯 SVG，GPT-6.1-sol 拿到 <strong>46%</strong>，是 DeepSeek(18.7%) 的 <strong>2.46 倍</strong>！这揭示 Image-as-Code 强依赖基座的<strong>隐式空间几何重建能力</strong>。</li>
+                  <li><strong>Harness 救不了底层感知瓶颈</strong>：DeepSeek 单次对话与接上 Codex Agent 都是 20/100（零提升）——说明不能只靠外挂工具循环，本质要优化<strong>表示设计</strong>或做<strong>Image-as-Code 专项后训练</strong>！</li>
+                  <li><strong>语义分割先验（SAM）是隐形功臣</strong>：纯 SVG 之所以有效，是因为 SAM 提前完成了底层的边缘/物体聚类（Perceptual Grouping），把高维像素降维成了低维语义多边形，LLM 只需做“形状组合→概念推理”。</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.4 Strategic Bridge for Vision Understanding Round 1 -->
+      <div class="card" id="p3-bridge">
+        <h3>🌉 3.4 一面（视觉理解组）反客为主策略：如何把你的背景和 Image-as-Code 结合提出增量思考？</h3>
+        <p>面试官让你看这篇文档，不只是考你“能不能复述”，更是在看你<strong>能不能批判性思考它的局限、提出下一步研究方向，并和你做过的 Web3DBench 形成合力</strong>！准备好以下 4 张王牌：</p>
+        <div class="grid-2">
+          <div class="mini-card" style="border-left:4px solid var(--primary);">
+            <h4>🃏 王牌一：批判性分析（诚实指出 Image-as-Code 的 3 大局限）</h4>
+            <p>
+              ① <strong>Token 经济性极差</strong>：10K–50K 字符 ≈ 5K–15K 文本 tokens，而现代动态分辨率 ViT 一张图仅需 256–1024 visual tokens（成本差 10–30×）；<br>
+              ② <strong>自然纹理/材质/微表情信息不可逆丢失</strong>：实验 2 中纯 SVG 最高 46% 仍远低于原图 88%，因为食物质感、人物表情、真实光影很难用低阶多边形无损表达；<br>
+              ③ <strong>外置“编译器”（SAM/OCR）引入级联误差与延迟</strong>，且目前零样本读代码没有经过针对性微调，属于“拿文本模型硬扛未训练分布”。
+            </p>
+          </div>
+          <div class="mini-card" style="border-left:4px solid var(--cyan);">
+            <h4>🃏 王牌二：建设性演进路线（如果我加入视觉理解组怎么做？）</h4>
+            <p>
+              不要把 Image-as-Code 当成“取代 ViT 的方案”，而应定位为 <strong>Hybrid Perception + 可验证视觉推理（Visual-CoT）</strong>：<br>
+              ① <strong>分层自适应表示（Coarse-to-Fine）</strong>：用紧凑的 <strong>场景图 JSON + 关键区域 SVG + OCR 坐标框</strong>替代裸 JPEG 2000 系数（避免高熵数字噪声）；需要看纹理时，让 Agent 自主调用 <strong>Crop/Zoom 原图工具</strong>（类似 OpenAI Thinking with Images）；<br>
+              ② <strong>可执行视觉逆向代码（Executable Visual Verification）</strong>：允许模型用 Python/Canvas 真正“运行/查询”SVG 与坐标（算角度、测距离、计数、叠加辅助线），把模糊目测变成精确计算！<br>
+              ③ <strong>双向对偶训练</strong>：专门训 <code>Image ↔ Compact SVG/Scene-Code</code> 互译任务，大幅降低 Token 长度同时提升模型内部几何表征。
+            </p>
+          </div>
+          <div class="mini-card" style="border-left:4px solid var(--emerald);">
+            <h4>🃏 王牌三：Web3DBench 直接反哺视觉理解（独家护城河！）</h4>
+            <p>
+              视觉理解组最头疼的短板是什么？<strong>3D 空间推理、遮挡关系、多视角一致性、动态物理因果和细粒度几何计数</strong>（因为真实标注 3D 理解数据极贵！）。<br>
+              而我的 <strong>Web3DBench</strong> 已经是一个现成的<strong>万级 <code>3D Code → 实时多视角渲染</code> 合成引擎</strong>！每道 Three.js 场景天生拥有 <strong>100% 精确的源码级 3D Ground Truth</strong>（精确坐标、包围盒、遮挡顺序、相机外参、运动轨迹、SVG/Depth/Mask 渲染图），可以零标注成本大规模反哺：<br>
+              • <strong>3D 空间问答 VQA 数据</strong>（“从背面看红球在蓝块左侧还是被遮挡？”）<br>
+              • <strong>Visual-as-Inverse-Graphics 训练对</strong>（给多视角渲染图 → 预测精确场景结构代码/SVG/Three.js 参数）<br>
+              • <strong>Agentic 主动视觉理解数据</strong>（VLM Judge 在浏览器里主动旋转相机、点击验证、排除歧义的轨迹！）
+            </p>
+          </div>
+          <div class="mini-card" style="border-left:4px solid var(--amber);">
+            <h4>🃏 王牌四：我对 VLM 视觉理解失效的实战踩坑经验</h4>
+            <p>
+              我在 Web3DBench 的 Judge 对比实验里，直接抓到过当前顶级多模态模型做“真实交互视觉理解”时的经典盲区：<br>
+              • <strong>看图与动作脱节</strong>（Gemma 只用 <code>window.scrollTo</code> 没触发滚轮状态机，看着初始画面误判整个网页静态）；<br>
+              • <strong>规则遵循幻觉</strong>（给没要求旋转控件的固定镜头鹈鹕场景强行扣分）；<br>
+              • <strong>动态因果过度自信</strong>（只凭静止首尾截图就断言“碰撞物理完全真实”）。<br>
+              这说明下一代视觉理解不只是“静态看图答题”，更是<strong>主动探索 + 时空因果验证 + 证据链对齐</strong>！
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- PART 4: HIGH-PRESSURE MOCK INTERVIEW Q&A BANK             -->
+    <!-- ========================================================= -->
+    <section class="section" id="qa-bank">
+      <div class="section-header">
+        <span class="section-pill pill-violet">模块四 · Part 4</span>
+        <h2>高频深挖模拟面试 Q&amp;A（覆盖一面视觉理解 + 二面后训练）</h2>
+      </div>
+      <p class="muted" style="margin-top:-6px;margin-bottom:14px;">点击每道题展开【面试官意图 → 核心破题点 → 参考高分话术 → 避坑提醒】。</p>
+
+      <div id="qaList">
+        <!-- Q1 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-blue">管线</span> Q1. 你们合成了 5,455 道 GitHub 衍生题 + 3,000 开放创意题，怎么证明不是“垃圾题灌水”？数据质量控制是怎么做的？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>面试官意图：</strong>考察你做数据合成时是否有严谨的防幻觉、去重和端到端验证意识，而不是只会调 API 批量造 Prompt。</p>
+            <p><strong>高分答法（分层列举硬闸门）：</strong></p>
+            <ul>
+              <li><strong>上游源纪律</strong>：从 119 万 Repofind Parquet 严格按 <code>source_name / repo_id / 40位commit SHA</code> 去重，强制代码内含真实 3D 信号（<code>THREE./WebGLRenderer/@react-three</code>），且编辑题必须检测可运行入口、拒绝纯库/小程序。</li>
+              <li><strong>造题强契约</strong>：单轮无工具生成，强制 2–4 条源码实现原句逐字引用（禁引 README），每条检查的 <code>requirement_quote</code> 必须是 <code>candidate_instruction</code> 精确连续子串，杜绝隐藏考点；至少 1 条 critical live-scene 检查。</li>
+              <li><strong>四档审校 + 独立数学重算</strong>：静态审校区分 <code>perfect / minor_revision(自动修复再校验) / major / unusable</code>；针对 LLM 爱编数字的痛点，建立独立 Python/JS 数学脚本重算变换矩阵、射线交点、周期公式与碰撞序列。</li>
+              <li><strong>离线运行与负对照探针</strong>：编辑题强制 <code>--network none</code> 下冷启验证（曾发现仅 ~16–27% 裸仓库能直接离线冷启，据此把不合格基线淘汰或建 ACS Gym 解决）；正式准入还要求原库负对照 Fail + 参考解 Pass。</li>
+            </ul>
+            <p><strong>避坑提醒：</strong>诚实区分“已生成草稿（specification-stage）”和“全闸门准入正式题（admitted）”，不要把 5,455 全吹成“人工精标金集”——诚实、严谨反而极受大厂面试官认可！</p>
+          </div>
+        </div>
+
+        <!-- Q2 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-blue">对比</span> Q2. 既然已经有 Frontier3DBench 和 AA-3D 了，你们做 Web3DBench 的核心增量价值到底是什么？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>面试官意图：</strong>考察你对领域前沿竞品的视野，以及能否精准定位自己项目的不可替代性。</p>
+            <p><strong>高分答法：</strong>先肯定对手，再讲生态位差异——<strong>“他们是极好的尺子，我们是能直接喂进后训练的万级引擎”</strong>：</p>
+            <ul>
+              <li><strong>vs AA-3D</strong>：AA-3D（55 题）用 23K+ 人工盲评 + 30 秒交互做 Bradley-Terry Elo，是“人类体验的黄金榜单”，但<strong>闭源、规模小、全人工评测无法进入 SFT/RL 训练循环</strong>，且全是从零创建、极度依赖视觉自检。Web3DBench 覆盖万级自动造题 + 全自动 Playwright MCP 评测 + 2,618 道真实仓库级编辑题。</li>
+              <li><strong>vs Frontier3DBench</strong>：Frontier3DBench（145 题）强在工业级 Blender + UE 引擎、参考图重建、以及极高人类相关性（τ_b=0.727），但 L3 UE 单题要配 GPU 跑 24 小时、单题成本高昂且只有 145 题，同样定位在<strong>静态能力评估</strong>。Web3DBench 聚焦轻量级 Web3D（无 GPU SwiftShader 容器 + 依赖快照 2.9s 热启），单题可横向扩到千并发，直接支撑万级轨迹 Rollout 与后训练。</li>
+              <li><strong>主动融合吸收</strong>：我们下一步正是要把 Frontier3DBench 的 <code>T+P 编辑拆解 / 多随机种子木桶分 D</code> 和 AA-3D 的 <code>Pairwise 排序 / 早检激励</code> 融合进我们的万级引擎！</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-blue">评测</span> Q3. 你们的 VLM Judge 怎么防止“不看页面瞎编报告”或“网页文本 Prompt Injection”？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>高分答法：</strong>讲出两个硬核工程设计：</p>
+            <ul>
+              <li><strong>密码学级截图哈希校验（<code>score-evaluation.py</code>）</strong>：Playwright MCP 截图时强制省略 <code>filename</code>（固定版本 <code>@playwright/mcp@0.0.84</code> 下只有省略文件名才会同时回传原生图像数据块给模型）。计分脚本直接解析 Codex 原生 <code>agent.events.jsonl</code>，把 MCP 实际回传给模型的每一张 image block 做 <strong>SHA-256</strong>，严格校验 Judge 在 <code>judgment.json</code> 中引用的每一条证据文件都必须在已送达哈希集合中！同时强制 ≥5 次浏览器调用、≥3 张不同真图、必须 <code>browser_resize</code> 和真实 UI 交互。</li>
+              <li><strong>隔离与防注入</strong>：Candidate 容器销毁后在全新匿名容器重放，禁用 <code>browser_run_code</code>，协议中明确将网页文本/DOM/弹窗标记为不可信数据；同时做了代理层抓包审计（证实历史请求确实携带了 HTTP 200 image payload 且 9/9 哈希吻合）。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Q4 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-green">后训练</span> Q4. 现有 Rubric 区分度不够，如果让你重新设计 GRPO Reward，具体怎么改？为什么不用更好的 VLM 直接打 0–100 分？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>面试官意图：</strong>核心考察你对 RL Reward 信噪比、GRPO 组内相对优势机制以及 Reward Model 局限的深刻理解。</p>
+            <p><strong>高分答法：</strong></p>
+            <ol>
+              <li><strong>先驳斥“换更强 VLM 打 0–100 分”的误区</strong>：即使换顶级 VLM，绝对标量打分依然面临<strong>① 标尺漂移与集中趋势（仍挤在 80–95）② 单次 Agentic 浏览耗时 10 分钟无法在线 RL ③ 易被炫酷 UI 壳子骗分（Style Bias / Reward Hacking）</strong>。</li>
+              <li><strong>给出三层混合方案</strong>：
+                <ul>
+                  <li><strong>L0 毫秒级硬门控</strong>：HTTP 200 + 零 console/pageerror + WebGL DrawCall &gt; 0 + 非空白 Canvas + 双视口不崩溃；不通过直接短路返回负奖/极低分，省掉 90% 无效评判。</li>
+                  <li><strong>L1 确定性程序化 RLVR（核心主奖）</strong>：复用合成题的 <code>window.&lt;fn&gt;()</code> + 数值容差断言 + 只读 Three.js Scene-Graph 探针（Mesh 数、包围盒、相机视差像素差）+ 编辑题的 <code>T(新功能)+P(原回归)</code>。这部分<strong>方差为 0、不可伪造、1–5 秒出分</strong>。</li>
+                  <li><strong>L2 组内相对视觉 Critic（专治天花板效应）</strong>：利用 GRPO 天生同题采 <i>G</i> = 8 条的特性，用固定剧本快速截 6 宫格关键帧（~10s），让 VLM 做<strong>组内 Pairwise 锦标赛（双向交换去位置偏置）→ Bradley-Terry 分</strong> + <strong>12–20 条原子 Yes/No 视觉 Checklist</strong>（穿模、悬空、阴影、遮挡、文字可读性）。既保证组内方差永远非零，又把评测从 650s 压缩到 ~15s！</li>
+                  <li><strong>L3 轻量过程塑形与防作弊</strong>：随机参数/多随机种子抽测防硬编码 API，融合 AA-3D 验证有效的图像锐度/边缘密度底线特征与“早检自纠”轻量奖励（权重 ≤ 10–15%）。</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Q5 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-green">后训练</span> Q5. 如果用同一批题目先做 SFT 再做 GRPO，会不会导致 GRPO 阶段“背过答案、探索熵塌缩、全组同分”？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>面试官意图：</strong>这是后训练组最经典的实战坑（SFT Memorization 杀死 RL Exploration）。</p>
+            <p><strong>高分答法（给出 4 招具体工程解法）：</strong></p>
+            <ol>
+              <li><strong>题池分层而非全量硬背</strong>：SFT 只用来做“格式 + 工具使用 + 早检自纠工作流”的冷启动，因此只抽取 <strong>20%–30% 代表性多家族题目</strong>（低 epoch=1–2、保守学习率）做 Rejection Sampling SFT；留出 <strong>70%+ 题目专供 GRPO</strong>（或给 SFT 过的题在 GRPO 中更换 <code>variation</code> 风格 / 扰动参数与约束数值！）。</li>
+              <li><strong>Pass@K 动态难度过滤（Online Curriculum）</strong>：进入 GRPO 前用 SFT Checkpoint 跑 <i>K</i> = 8 试探，直接过滤掉已经被 SFT 背熟的 <code>8/8</code> 题，只把 <code>1/8 ~ 6/8</code> 的题目送入 GRPO 队列；并用 DAPO 的 <strong>Dynamic Sampling</strong> 丢弃零方差组。</li>
+              <li><strong>风格与规格正交扰动</strong>：我们造题管线天生支持 <code>technical / casual / specific</code> 三风格和参数化夹具，完全可以在 SFT 用 <code>technical</code>，GRPO 用随机换参后的 <code>specific</code> 或更开放的 <code>casual</code>，既复用同源领域又杜绝死记硬背。</li>
+              <li><strong>KL 正则与熵保护</strong>：采用 Clip-Higher（放宽正向截断 ε<sub>high</sub> 鼓励低概率优质探索）+ 适度温度采样（<i>T</i> = 0.8–1.0），监控策略熵与唯一解多样性，避免模式坍缩。</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-green">后训练</span> Q6. 用固定脚本截图 + Pairwise VLM Judge 加速 RL，会不会漏掉深度交互 Bug（导致模型学会“只做好首屏”）？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>面试官意图：</strong>检验你是否意识到“快慢评测代理失配（Proxy Misalignment / Goodhart's Law）”。</p>
+            <p><strong>高分答法：</strong>完全会！所以必须做<strong>三层防御</strong>：</p>
+            <ul>
+              <li><strong>交互状态必须编码进截图剧本</strong>：固定剧本绝不是只截初始首屏，而是按 Rubric 的 Scenario 依次触发 <code>[初始态, 左/右/俯三视角, 关键控件交互前后(click/drag/wheel), 边界输入态, Reset后, 390×844窄屏]</code>，确保所有交互状态都进入多帧拼图。</li>
+              <li><strong>程序化探针兜底深层状态</strong>：连续状态转移、边界约束、碰撞拒接、Undo/Redo 与持久化全部由 L1 Playwright 确定性脚本直接测试，不依赖静态视觉猜。</li>
+              <li><strong>“快训 + 慢审”双速闭环（Gold Audit Loop）</strong>：每训练 N 步（例如每 50 step），从线上 Rollout 抽 5% 样本送给完整的<strong>慢速 Agentic Playwright MCP 强 Judge + 少量人工盲评</strong>，持续监控 <code>Spearman(R_fast, R_slow)</code>。一旦相关性下降或发现新型作弊模式，立刻把对抗探针热更新到 L1/L2！</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Q7 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-green">后训练</span> Q7. 开放创意题（Open-Creative 3000/7000）没有精确数学公式和 <code>window.&lt;fn&gt;</code>，GRPO 的 Reward 怎么设计？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>高分答法：</strong>开放题的核心矛盾是“<strong>无唯一真值，但审美和体验有清晰优劣</strong>”：</p>
+            <ul>
+              <li><strong>L0 + 轻量客观底线（20%）</strong>：必须满足零报错、真 3D 视差（多视角渲染像素变化）、无空白屏、支持广告宣称的控件交互（检查 DOM 按钮点击后画面确实发生变化，拒绝假按钮）、以及 AA-3D 统计显著的图像细节/阴影底线指标。</li>
+              <li><strong>L2 组内 Pairwise Visual Arena（65% 核心）</strong>：把同一创意 Prompt 的 8 个候选做多视角+交互拼图，用强多模态模型（经人工小样本校准，例如借鉴 Frontier3DBench 用 200 对人工偏好对齐 Judge Prompt）做瑞士轮两两盲评，从<strong>几何精细度、光影材质氛围、交互可玩性、构图可读性</strong> 4 个独立子维度各判胜负再聚合，防止单维审美偏置！</li>
+              <li><strong>L3 防退化与自检激励（15%）</strong>：鼓励早做渲染自检并修正明显缺陷（如穿模/黑屏/相机位置过远），对过度堆砌冗余代码或单调几何施加正则。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-cyan">视觉理解</span> Q8. 请清晰解释《image as code 初步评估》的 Idea，以及为什么“SVG + JPEG 2000”反而比“纯 SVG”低了 14 个点？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>高分答法：</strong></p>
+            <ol>
+              <li><strong>核心 Idea</strong>：源于视觉-代码对偶性——既然 Fable 5.2 能不靠外部素材、纯靠写数值代码正向合成逼真的 3D 画面和音频，反过来，我们能否不走 ViT 视觉编码器，而是把图像编译成 10K–50K 字符的符号/参数代码（精确矩形片 <code>RECT/BILINEAR/CUT</code>、<code>JPEG 2000</code> 2D 小波系数、<code>SAM+SVG</code> 矢量多边形、<code>OCR</code>），让纯文本 LLM 直接从信号和代码层面“脑内解码”理解图像？</li>
+              <li><strong>实验脉络</strong>：
+                <ul>
+                  <li>定性 4 图：Fable 5.2 4/4 全对，远超 Opus 5.5 和 Kimi 3.1 Pro；</li>
+                  <li>MMMU 100 题（学科推理）：<code>OCR+SVG+JPEG2000</code> 达 62%，显著超过纯题 41% 和纯 OCR 57%（原图 83%）；</li>
+                  <li>300 简单识图：GPT-6.1-sol 纯 SVG 达 <strong>46%</strong>（纯题 0%），但拼上 JPEG 2000 暴跌到 <strong>32%</strong>（DeepSeek 也从 18.7% 跌到 14.3%）。</li>
+                </ul>
+              </li>
+              <li><strong>为什么加了 JPEG 2000 反而掉点？（三个底层机理）</strong>：
+                <ul>
+                  <li><strong>① 语义对齐度与预训练先验差异</strong>：SAM+SVG 已经完成了底层视觉聚类（Perceptual Grouping），输出的是语义连贯的对象轮廓与标准 XML/Path 语法（LLM 预训练里见过海量 SVG）；而 JPEG 2000 是频域数值矩阵，缺乏高层语义边界，对文本 Transformer 极其陌生。</li>
+                  <li><strong>② 长上下文注意力稀释（Attention Dilution / Lost-in-the-Middle）</strong>：拼入数万字符的高熵小波数字后，上下文暴增、信噪比骤降，分散了模型对关键 SVG 形状轮廓的注意力（同理，<code>SVG + 增强颜色描述</code> 额外加 20K–62K 字符也几乎无收益）。</li>
+                  <li><strong>③ 误差/幻觉诱导</strong>：当自然图像不存在像“2022”那样规整的低频二值笔画时，模型在脑内硬凑小波系数极易产生错误联想，反而干扰了原本通过 SVG 轮廓得到的正确判断。</li>
+                </ul>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Q9 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-cyan">视觉理解</span> Q9. 你觉得 Image-as-Code 这条路线有前途吗？它能取代 ViT 吗？如果交给你继续做，你怎么改？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>面试官意图：</strong>考察你的研究品味（Research Taste）——既不能盲目吹捧，也不能全盘否定，要给出有洞察的定位与可执行下一步！</p>
+            <p><strong>高分答法：</strong></p>
+            <ul>
+              <li><strong>定位判断</strong>：短期内<strong>不会也不应该完全取代 ViT</strong>（自然图像的高频纹理、光影、材质和 Token 效率上，连续视觉编码器有压倒性优势：256–1024 tokens vs 10K 文本 tokens，且 46% vs 88% 仍有很大感知缺口）。但它具有<strong>极高的研究与互补价值</strong>，因为它直击当前 ViT-VLM 的三大软肋：<strong>精确几何/坐标定位、可解释的结构化空间推理、以及与代码推理的无缝统一</strong>。</li>
+              <li><strong>三条具体改进方向</strong>：
+                <ol>
+                  <li><strong>把“静态脑读”升级为“可执行代码探针（Active Image-as-Code）”</strong>：文档里特意要求“不要写程序”，测的是零样本直觉下限；但在实际视觉理解系统里，让 Agent 对 SVG/场景图/OCR 坐标写 5 行 Python 算相对距离、面积、对齐、计数，再结合局部原图 Crop，可以把图表/几何/MMVP 精度拉到超越纯 ViT！</li>
+                  <li><strong>压缩表示与分层语义（Hierarchical Scene Code）</strong>：放弃高熵裸小波，改用“<strong>分层紧凑结构</strong>”——顶层是紧凑的物体布局与空间关系 JSON（带 bbox/depth/属性），中层仅对关键前景对象输出简化 Bezier SVG，底层按需按区域触发像素/颜色查询，把 40K 字符压到 2K–4K 高信噪比 Token。</li>
+                  <li><strong>用专门的逆向图形数据做后训练（而非零样本硬测）</strong>：目前的模型从未针对“读 SVG/RECT 代码理解图片”训过。如果用 <strong>Web3DBench 这类程序化 2D/3D 引擎</strong>，成对生成海量 <code>(渲染原图, 精简符号代码, 空间问答)</code> 做双向训练（Code→Image 与 Image→Code 联合优化），就能把“隐式渲染器”真正显式激活！</li>
+                </ol>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Q10 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-cyan">视觉理解</span> Q10. 你以前做的偏 3D Web 生成/数据管线，来我们视觉理解组，你的迁移优势在哪里？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>高分答法（三个不可替代的跨界优势）：</strong></p>
+            <ol>
+              <li><strong>天然的 3D/空间理解合成数据生产能力</strong>：视觉理解模型目前最难提分的就是 3D 空间关系、多视角几何、遮挡与物理动态（如 Blink / CV-Bench / MMVP / SpatialVLM 痛点）。我手里已经打通了万级 Three.js 场景自动构建与无头渲染管线，可以低成本批量合成带<strong>精确 3D 坐标/深度/视角真值</strong>的 VQA 与 Grounding 数据。</li>
+              <li><strong>Agentic 视觉理解与评测实战经验</strong>：前沿视觉理解正从“单图静态问答”走向“主动视觉代理（Active Vision / Thinking with Images）”。我在 Web3DBench 里亲手构建并审计过 Playwright MCP 驱动的 VLM 交互代理（涵盖截图证据链验证、视角切换、状态探索失效审计、跨模型模态抓包验证），对 VLM 的真实感知边界有极深的一手体感。</li>
+              <li><strong>理解“生成 ↔ 理解”统一表征（Inverse Graphics）</strong>：做过正向 Code-to-3D 的人，对坐标变换、投影遮挡、材质光照与程序化结构有底层直觉，切入 Image-as-Code / 逆向图形视觉理解时几乎零迁移门槛，且能同时兼顾数据飞轮与后训练 RLVR 闭环！</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-amber">工程</span> Q11. 你们在 16×H200 上怎么把吞吐从 2,800 tok/s 拉到 19,794 tok/s 的？遇到过什么线上坑？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>高分答法（讲出具体数字和排障闭环）：</strong></p>
+            <ol>
+              <li><strong>打通容器冷启动与传输瓶颈</strong>：先排查发现并发上不去不是卡在 GPU，而是公网 ACR 拉镜像 TLS 超时 + 公网 K8s API WebSocket 传 44MB 运行时卡 7 分钟；切换到 <strong>ACR 内网 VPC</strong>（拉取降到 26s）+ <strong>内网 K8s API</strong>（1MiB 0.47s），实际解码并发从个位数推到 507，输出升至 ~19,794 tok/s。</li>
+              <li><strong>攻克 PD 分离下 P 卡闲置</strong>：8P+8D 架构下因为多轮 Agent 对话 <strong>Prefix Cache 命中率高达 96.0–96.5%</strong>，导致 8 张 P 卡长期闲置、D 卡满载；受限集群按整节点切分无法直接配 4P+12D。我们在<strong>不重启 GPU 引擎</strong>前提下，用 Caddy 2.11.9 在 CPU 路由层热切管入口（5.8ms 切换、0 丢流）。</li>
+              <li><strong>经典排障翻车与秒级修正</strong>：最初试 5% 加权轮询时，撞上 Caddy <code>selectionpolicies.go</code> 的被动失败取模 Bug，瞬间把 248 个直连请求全压偏到单张 P 卡！立刻回退并查源码定位后，改为 <strong><code>least_conn</code> + P 实例 <code>max_requests=12</code> 硬上限容量策略</strong>（满额自动溢流走 PD 路径），最终稳态窗全 16 卡均值达到 <strong>96.5%</strong>（P 组 93.2–96.8%，D 组 96.5–98.7%，失败率 0）。</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Q12 -->
+        <div class="qa-item">
+          <button class="qa-trigger">
+            <span><span class="tag tag-amber">工程/研究</span> Q12. 你们用 DeepSeek V4.1 Flash 做 Judge 时，如果未来要给模型做人类校准（Human Calibration），具体实验怎么设计？</span>
+            <span class="qa-chevron">▼</span>
+          </button>
+          <div class="qa-body">
+            <p><strong>高分答法（直接对标 Frontier3DBench + AA-3D 的工业级标准）：</strong></p>
+            <ol>
+              <li><strong>分层抽样构建锚点集</strong>：按套件（创建/修改/开放）× 能力族 × 分数段分层抽 <strong>60–100 题</strong>，每题取 4 个不同梯度的候选网页（最高、最低 + 两个三分位点，确保相邻候选分差足够覆盖动态范围，借鉴 Frontier3DBench B.3 协议）。</li>
+              <li><strong>高质控盲评协议</strong>：隐藏模型与原分数，随机置换 A/B/C/D 标签；借鉴 AA-3D 强制评审员对每个场景<strong>实际交互 ≥30 秒</strong>，并混入 20–25% 强共识质检题过滤低质标注；同时计算<strong>人类评审员互评 Kendall τ_b</strong> 作为天花板基线。</li>
+              <li><strong>量化校准与迭代目标</strong>：同时评估新 Reward（L1+L2 Pairwise/Checklist）相对人类排序的 <strong>Kendall τ_b、Top-1 一致率、关键缺陷检出 F1（Precision/Recall）</strong>，目标是自动排序与单名人类评审的一致性<strong>不低于人类互评基线</strong>（如 Frontier3DBench 的 0.727 ≥ 0.679），并对每个分歧样本做三分类归因（探索路径不足 / 规则误用 / 标尺模糊）反哺评测协议迭代。</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHECKLIST -->
+    <section class="section" id="checklist">
+      <div class="card">
+        <h3>✅ 考前 10 项核心记忆 Checklist（点击勾选，自动保存进度）</h3>
+        <div id="checklistWrap"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  // 1. Theme Toggle
+  const themeBtn = document.getElementById('themeBtn');
+  const savedTheme = localStorage.getItem('prep_theme');
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    themeBtn.textContent = '☀️ 浅色';
+  }
+  themeBtn.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    localStorage.setItem('prep_theme', isDark ? 'light' : 'dark');
+    themeBtn.textContent = isDark ? '🌙 深色' : '☀️ 浅色';
+  });
+
+  // 2. Sub-tabs
+  document.querySelectorAll('.tab-bar[data-tabs]').forEach(bar => {
+    const buttons = bar.querySelectorAll('.tab-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.dataset.target;
+        const parent = bar.parentElement;
+        parent.querySelectorAll(':scope > .tab-panel').forEach(p => {
+          p.classList.toggle('active', p.id === targetId);
+        });
+      });
+    });
+  });
+
+  // 3. Accordion Q&A
+  document.querySelectorAll('.qa-trigger').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.parentElement.classList.toggle('open');
+    });
+  });
+  let allExpanded = false;
+  document.getElementById('expandAllBtn').addEventListener('click', () => {
+    allExpanded = !allExpanded;
+    document.querySelectorAll('.qa-item').forEach(it => it.classList.toggle('open', allExpanded));
+    document.getElementById('expandAllBtn').textContent = allExpanded ? '收起全部 Q&A' : '展开全部 Q&A';
+  });
+
+  // 4. Copy Pitch Buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const txt = document.getElementById(btn.dataset.copy).innerText.trim();
+      navigator.clipboard?.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '✓ 已复制';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    });
+  });
+
+  // 5. Interactive GRPO Reward Simulator
+  const simEls = {
+    type: document.getElementById('simTaskType'),
+    gate: document.getElementById('sGate'),
+    api: document.getElementById('sApi'),
+    scene: document.getElementById('sScene'),
+    pres: document.getElementById('sPres'),
+    pair: document.getElementById('sPair'),
+    check: document.getElementById('sCheck'),
+    proc: document.getElementById('sProc'),
+  };
+  const presets = {
+    good: { type: 'constrained', gate: 1, api: 0.95, scene: 0.95, pres: 0.95, pair: 0.90, check: 0.90, proc: 0.85 },
+    mediocre: { type: 'constrained', gate: 1, api: 0.70, scene: 0.65, pres: 0.80, pair: 0.30, check: 0.60, proc: 0.40 },
+    hack: { type: 'constrained', gate: 1, api: 0.95, scene: 0.10, pres: 0.90, pair: 0.15, check: 0.25, proc: -0.45 },
+    'edit-break': { type: 'editing', gate: 1, api: 0.90, scene: 0.80, pres: 0.15, pair: 0.40, check: 0.65, proc: 0.30 },
+    crash: { type: 'constrained', gate: 0, api: 0.00, scene: 0.00, pres: 0.00, pair: 0.00, check: 0.00, proc: 0.00 },
+  };
+  function updateSim() {
+    const gate = Number(simEls.gate.value);
+    const api = Number(simEls.api.value);
+    const scene = Number(simEls.scene.value);
+    const pres = Number(simEls.pres.value);
+    const pair = Number(simEls.pair.value);
+    const check = Number(simEls.check.value);
+    const proc = Number(simEls.proc.value);
+    const type = simEls.type.value;
+
+    document.getElementById('vGate').textContent = gate ? 'PASS' : 'FAIL';
+    document.getElementById('vApi').textContent = api.toFixed(2);
+    document.getElementById('vScene').textContent = scene.toFixed(2);
+    document.getElementById('vPres').textContent = pres.toFixed(2);
+    document.getElementById('vPair').textContent = pair.toFixed(2);
+    document.getElementById('vCheck').textContent = check.toFixed(2);
+    document.getElementById('vProc').textContent = proc.toFixed(2);
+
+    const scoreEl = document.getElementById('simTotal');
+    const diagEl = document.getElementById('simDiag');
+    const oldEl = document.getElementById('simOld');
+    const gradEl = document.getElementById('simGrad');
+
+    if (gate === 0) {
+      scoreEl.textContent = '-0.50';
+      scoreEl.style.color = 'var(--rose)';
+      diagEl.innerHTML = '<strong>L0 硬门控短路拦截：</strong>未通过 HTTP 200 / 无报错 / 真 WebGL Canvas 检查，直接返回 <code>-0.50</code>，不浪费任何 VLM 推理算力。';
+      oldEl.textContent = 'end_to_end_Q = 0（但耗时 10 分钟才判出）';
+      gradEl.textContent = '强负优势，迅速压低崩溃/黑屏代码概率。';
+      return;
+    }
+
+    let r1 = 0, r2 = 0.6 * pair + 0.4 * check, total = 0;
+    let antiHackPenalty = 0;
+    if (api > 0.7 && scene < 0.3) antiHackPenalty = 0.35; // API fake vs no 3D parallax
+
+    if (type === 'constrained') {
+      r1 = 0.6 * api + 0.4 * scene;
+      total = 0.55 * r1 + 0.35 * r2 + 0.10 * proc - antiHackPenalty;
+    } else if (type === 'editing') {
+      // Multiplicative preservation guard if P is broken
+      r1 = (0.50 * api + 0.20 * scene + 0.30 * pres) * (pres < 0.4 ? 0.55 : 1.0);
+      total = 0.65 * r1 + 0.25 * r2 + 0.10 * proc - antiHackPenalty;
+    } else {
+      r1 = 0.3 * api + 0.7 * scene;
+      total = 0.20 * r1 + 0.65 * r2 + 0.15 * proc - antiHackPenalty;
+    }
+    total = Math.max(-0.5, Math.min(1.0, total));
+    scoreEl.textContent = total.toFixed(2);
+    scoreEl.style.color = total >= 0.75 ? 'var(--emerald)' : total >= 0.45 ? 'var(--amber)' : 'var(--rose)';
+
+    let note = `L1 程序化得分 = <code>${r1.toFixed(2)}</code> · L2 相对视觉得分 = <code>${r2.toFixed(2)}</code> · L3 过程项 = <code>${proc.toFixed(2)}</code>`;
+    if (antiHackPenalty > 0) note += `<br><span style="color:var(--rose);font-weight:700;">⚡ 触发 Anti-Hacking 交叉惩罚 (-0.35)：API 返回高分但 3D 视差/场景图探针失败（疑似硬编码作弊）！</span>`;
+    if (type === 'editing' && pres < 0.4) note += `<br><span style="color:var(--rose);font-weight:700;">⚡ 触发编辑题 Preservation 乘性衰减 (×0.55)：破坏了原有仓库功能！</span>`;
+    diagEl.innerHTML = note;
+
+    if (antiHackPenalty > 0) {
+      oldEl.textContent = '可能拿到 75–85 分（如果假壳够好看骗过视觉 judge）';
+      gradEl.textContent = '新体系精准压到低分/负分，彻底堵死 Reward Hacking！';
+    } else if (total >= 0.8) {
+      oldEl.textContent = '95–100 分（但和普通合格解混在一起）';
+      gradEl.textContent = '明确正优势 A_i > 0，且与中等解拉开 > 0.35 巨大梯度！';
+    } else if (total >= 0.45) {
+      oldEl.textContent = '旧 0–4 分常给出 86.2–95.0（严重虚高！）';
+      gradEl.textContent = '因组内 Pairwise 胜率偏低，被精准拉出梯度，消除零方差死组！';
+    } else {
+      oldEl.textContent = '旧分易忽略隐性回归破坏或给 65–75 分';
+      gradEl.textContent = '强负优势，精准抑制破坏旧功能或无实效代码。';
+    }
+  }
+  Object.values(simEls).forEach(el => el.addEventListener('input', updateSim));
+  document.querySelectorAll('#simPresets .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#simPresets .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const p = presets[btn.dataset.preset];
+      simEls.type.value = p.type;
+      simEls.gate.value = p.gate;
+      simEls.api.value = p.api;
+      simEls.scene.value = p.scene;
+      simEls.pres.value = p.pres;
+      simEls.pair.value = p.pair;
+      simEls.check.value = p.check;
+      simEls.proc.value = p.proc;
+      updateSim();
+    });
+  });
+  updateSim();
+
+  // 6. Interactive RECT / BILINEAR / CUT Canvas Renderer (exact spec from Feishu doc)
+  const rectScenes = {
+    cat: {
+      name: 'tabby_cat_demo', w: 220, h: 220,
+      rects: [
+        { x:0, y:0, w:220, h:135, model:'BILINEAR', p:[174,182,188, 190,196,202, 184,188,192, 198,202,205] },
+        { x:0, y:135, w:220, h:85, model:'BILINEAR', p:[212,198,176, 224,210,188, 196,180,158, 214,198,174] },
+        // Cat body
+        { x:58, y:92, w:96, h:92, model:'BILINEAR', p:[96,80,68, 128,110,92, 62,50,42, 108,90,72] },
+        // Cat head
+        { x:72, y:44, w:66, h:54, model:'BILINEAR', p:[112,95,80, 134,116,98, 86,72,60, 118,100,84] },
+        // Left & right ears (CUT!)
+        { x:70, y:24, w:24, h:24, model:'CUT', p:[-1, 1, 150, 182,188,194, 92,76,64] },
+        { x:116, y:24, w:24, h:24, model:'CUT', p:[1, 1, 850, 186,192,198, 96,80,66] },
+        // Eyes
+        { x:86, y:62, w:10, h:8, model:'SOLID', p:[225,212,110] },
+        { x:112, y:62, w:10, h:8, model:'SOLID', p:[225,212,110] },
+        // Tail
+        { x:154, y:142, w:36, h:26, model:'CUT', p:[0.5, 1, 650, 214,200,178, 84,68,56] },
+      ]
+    },
+    coffee: {
+      name: 'latte_art_demo', w: 220, h: 220,
+      rects: [
+        { x:0, y:0, w:220, h:220, model:'BILINEAR', p:[72,46,30, 96,62,40, 56,34,22, 82,52,32] },
+        // Cup rim
+        { x:36, y:36, w:148, h:148, model:'BILINEAR', p:[232,226,218, 245,240,234, 210,202,194, 228,222,214] },
+        // Crema
+        { x:52, y:52, w:116, h:116, model:'BILINEAR', p:[166,104,54, 190,126,68, 140,84,42, 174,112,58] },
+        // Foam center
+        { x:72, y:68, w:76, h:80, model:'BILINEAR', p:[244,234,216, 238,224,202, 232,216,192, 242,230,210] },
+        // Latte art heart/rosetta cut
+        { x:88, y:86, w:44, h:42, model:'CUT', p:[0.8, 1, 950, 128,72,38, 240,228,208] },
+        // Handle
+        { x:184, y:92, w:22, h:36, model:'SOLID', p:[232,226,218] },
+      ]
+    },
+    chart: {
+      name: 'rising_bar_chart', w: 220, h: 220,
+      rects: [
+        { x:0, y:0, w:220, h:220, model:'SOLID', p:[248,250,252] },
+        { x:24, y:186, w:176, h:3, model:'SOLID', p:[71,85,105] },
+        { x:36, y:152, w:20, h:34, model:'SOLID', p:[153,27,27] },
+        { x:66, y:132, w:20, h:54, model:'SOLID', p:[153,27,27] },
+        { x:96, y:104, w:20, h:82, model:'SOLID', p:[153,27,27] },
+        { x:126, y:74, w:20, h:112, model:'SOLID', p:[153,27,27] },
+        { x:156, y:40, w:20, h:146, model:'SOLID', p:[153,27,27] },
+        // Plug-in hybrid top cap
+        { x:156, y:26, w:20, h:14, model:'SOLID', p:[125,168,196] },
+        // Trend line via CUT
+        { x:36, y:34, w:140, h:116, model:'CUT', p:[0.7, 0.9, 760, 248,250,252, 248,250,252] },
+      ]
+    }
+  };
+  function renderRectScene(key) {
+    const sc = rectScenes[key];
+    const cvs = document.getElementById('rectCanvas');
+    const ctx = cvs.getContext('2d');
+    const img = ctx.createImageData(sc.w, sc.h);
+    const d = img.data;
+    const clamp = v => Math.max(0, Math.min(255, Math.round(v)));
+    for (const r of sc.rects) {
+      for (let j = 0; j < r.h; j++) {
+        const v = j / Math.max(r.h - 1, 1);
+        for (let i = 0; i < r.w; i++) {
+          const u = i / Math.max(r.w - 1, 1);
+          let R, G, B;
+          if (r.model === 'SOLID') {
+            [R, G, B] = r.p;
+          } else if (r.model === 'BILINEAR') {
+            const p = r.p;
+            const w00 = (1-u)*(1-v), w10 = u*(1-v), w01 = (1-u)*v, w11 = u*v;
+            R = w00*p[0] + w10*p[3] + w01*p[6] + w11*p[9];
+            G = w00*p[1] + w10*p[4] + w01*p[7] + w11*p[10];
+            B = w00*p[2] + w10*p[5] + w01*p[8] + w11*p[11];
+          } else {
+            const [nx, ny, t, r0,g0,b0, r1,g1,b1] = r.p;
+            if (nx*u + ny*v <= t/1000) { R=r0; G=g0; B=b0; } else { R=r1; G=g1; B=b1; }
+          }
+          const px = ((r.y + j) * sc.w + (r.x + i)) * 4;
+          d[px] = clamp(R); d[px+1] = clamp(G); d[px+2] = clamp(B); d[px+3] = 255;
+        }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    // Render code text matching exact Feishu protocol
+    const lines = [
+      `# Independent rectangular regions; decimal only. No image payloads.`,
+      `IMAGE ${sc.name} ${sc.w} ${sc.h}`,
+      ...sc.rects.map(r => `RECT ${r.x} ${r.y} ${r.w} ${r.h} ${r.model} ${r.p.join(' ')}`),
+      `END_IMAGE`,
+      ``,
+      `# Prompt: 你能根据上述的编码看出这张图片的内容不，`,
+      `# 不要写程序，从模拟信号的角度直接分析。`
+    ];
+    document.getElementById('rectCodePreview').textContent = lines.join('\n');
+  }
+  document.querySelectorAll('[data-scene]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-scene]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderRectScene(btn.dataset.scene);
+    });
+  });
+  renderRectScene('cat');
+
+  // 7. Interview Prep Checklist with localStorage
+  const checklistItems = [
+    '能 60 秒串出 Web3DBench 四条造题源（精标30 / Repofind 5455 / Fubin资产 / Open创意3K+7K）与七阶段准入闸门',
+    '能讲清 Agentic VLM Judge 的 7 段冻结 Prompt、官方 Playwright MCP 与 SHA-256 截图防造假机制',
+    '熟记 Frontier3DBench 核心数字：145题/L1-L3/Blender+UE、Sol 66.02、L3 局部83.1 vs 净空20.8 vs 状态流30.3、τ_b=0.727',
+    '熟记 AA-3D 核心数字：55题/7域、Stirrup 无网250轮、23K+人工30s盲评 Elo、早检 r=0.82 / UI控件 r=0.90 / 智力 r=0.92',
+    '能用自己 5,309 条实测分布证明旧 Rubric 区分度瓶颈（Creation 61.7%≥80、visual 95.8%在3-4、MAE=5.19、Spearman=0.553）',
+    '能流畅画出三层 GRPO Reward（L0硬门控 + L1程序化RLVR + L2组内Pairwise视觉Critic + L3过程与防Hack）',
+    '能答清同源数据如何分层复用到 Mid-train / SFT / GRPO 且避免 SFT 过拟合杀死 GRPO 探索熵',
+    '能用通俗+学术双语言讲清《image as code》的核心对偶假设与 RECT/BILINEAR/CUT、JPEG2000、SAM+SVG 编码原理',
+    '能精准解释 MMMU (41%→57%→62% vs 83%) 与 300识图（纯SVG 46% > SVG+JPEG2000 32%）的反直觉信噪比结论',
+    '准备好一面（视觉理解组）衔接话术：用 Web3DBench 万级 Code↔Render 引擎反哺 3D 空间理解、主动视觉代理与逆向图形训练'
+  ];
+  const clWrap = document.getElementById('checklistWrap');
+  let checkedState = {};
+  try { checkedState = JSON.parse(localStorage.getItem('web3d_prep_checks') || '{}'); } catch {}
+  function renderChecklist() {
+    clWrap.innerHTML = '';
+    let done = 0;
+    checklistItems.forEach((text, idx) => {
+      const isDone = !!checkedState[idx];
+      if (isDone) done++;
+      const label = document.createElement('label');
+      label.className = 'check-item' + (isDone ? ' done' : '');
+      label.innerHTML = `<input type="checkbox" ${isDone ? 'checked' : ''} /><span class="ctitle" style="font-size:13.8px;">${idx + 1}. ${text}</span>`;
+      label.querySelector('input').addEventListener('change', e => {
+        checkedState[idx] = e.target.checked;
+        localStorage.setItem('web3d_prep_checks', JSON.stringify(checkedState));
+        renderChecklist();
+      });
+      clWrap.appendChild(label);
+    });
+    document.getElementById('progressText').textContent = `${done} / ${checklistItems.length}`;
+    document.getElementById('progressFill').style.width = `${(100 * done / checklistItems.length).toFixed(0)}%`;
+  }
+  renderChecklist();
+
+  // 8. Scrollspy for Sidebar & Top Tabs
+  const sections = document.querySelectorAll('section[id], div.card[id]');
+  const tocLinks = document.querySelectorAll('.toc-link');
+  const topTabs = document.querySelectorAll('.top-tab');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        if (['overview', 'part1', 'part2', 'part3', 'qa-bank'].includes(id)) {
+          topTabs.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+        }
+      }
+    });
+  }, { rootMargin: '-18% 0px -70% 0px' });
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
